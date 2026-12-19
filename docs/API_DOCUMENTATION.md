@@ -197,6 +197,8 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | GET | `/api/v1/recommendations/` | `api_v1_recommendations_list` | `analysis`, `ordering`, `page`, `page_size`, `priority`, `search`, `status` | 200 |
 | GET | `/api/v1/recommendations/{id}/` | `api_v1_recommendations_retrieve` | — | 200 |
 | PATCH | `/api/v1/recommendations/{id}/` | `api_v1_recommendations_partial_update` | — | 200 |
+| GET | `/api/v1/resume-parse-jobs/` | `api_v1_resume_parse_jobs_list` | `ordering`, `page`, `page_size`, `resume`, `search`, `status` | 200 |
+| GET | `/api/v1/resume-parse-jobs/{id}/` | `api_v1_resume_parse_jobs_retrieve` | — | 200 |
 | GET | `/api/v1/resume-sections/` | `api_v1_resume_sections_list` | `kind`, `ordering`, `page`, `page_size`, `search`, `version` | 200 |
 | GET | `/api/v1/resume-sections/{id}/` | `api_v1_resume_sections_retrieve` | — | 200 |
 | GET | `/api/v1/resume-versions/` | `api_v1_resume_versions_list` | `ordering`, `page`, `page_size`, `resume`, `search`, `source` | 200 |
@@ -204,10 +206,14 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | GET | `/api/v1/resume-versions/{id}/` | `api_v1_resume_versions_retrieve` | — | 200 |
 | GET | `/api/v1/resumes/` | `api_v1_resumes_list` | `language`, `ordering`, `page`, `page_size`, `search` | 200 |
 | POST | `/api/v1/resumes/` | `api_v1_resumes_create` | — | 201 |
+| POST | `/api/v1/resumes/upload/` | `api_v1_resumes_upload_create` | — | 202 |
 | GET | `/api/v1/resumes/{id}/` | `api_v1_resumes_retrieve` | — | 200 |
 | PUT | `/api/v1/resumes/{id}/` | `api_v1_resumes_update` | — | 200 |
 | PATCH | `/api/v1/resumes/{id}/` | `api_v1_resumes_partial_update` | — | 200 |
 | DELETE | `/api/v1/resumes/{id}/` | `api_v1_resumes_destroy` | — | 204 |
+| POST | `/api/v1/resumes/{id}/parse/` | `api_v1_resumes_parse_create` | — | 202 |
+| GET | `/api/v1/resumes/{id}/preview/` | `api_v1_resumes_preview_retrieve` | `version` | 200 |
+| GET | `/api/v1/resumes/{id}/versions/` | `api_v1_resumes_versions_list` | `language`, `ordering`, `page`, `page_size`, `search` | 200 |
 | GET | `/api/v1/seo/pages/` | `api_v1_seo_pages_list` | `noindex`, `ordering`, `page`, `page_size`, `path`, `search` | 200 |
 | GET | `/api/v1/seo/pages/{id}/` | `api_v1_seo_pages_retrieve` | — | 200 |
 | GET | `/api/v1/seo/redirects/` | `api_v1_seo_redirects_list` | `ordering`, `page`, `page_size`, `search`, `source_path` | 200 |

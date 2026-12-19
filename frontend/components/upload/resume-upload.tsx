@@ -10,13 +10,14 @@ export const RESUME_MAX_BYTES = 5 * 1024 * 1024;
 export const RESUME_ACCEPT = [
   "application/pdf",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "text/plain",
 ];
-const RESUME_EXTENSIONS = [".pdf", ".docx"];
+const RESUME_EXTENSIONS = [".pdf", ".docx", ".txt"];
 
 export type ResumeFileError = "type" | "size" | "empty";
 
 const errorMessages: Record<ResumeFileError, string> = {
-  type: "That file type is not supported. Upload a PDF or DOCX file.",
+  type: "That file type is not supported. Upload a PDF, DOCX or TXT file.",
   size: "That file is larger than 5 MB. Choose a smaller file.",
   empty: "That file is empty. Choose a different file.",
 };
@@ -46,13 +47,20 @@ interface ResumeUploadProps {
   onFileAccepted: (file: File) => void;
   disabled?: boolean;
   className?: string;
+  /** Helper text under the title. Pages that store the file should say so here. */
+  hint?: string;
 }
 
 /**
  * Drag-and-drop resume picker. The dropzone is also a real button, so keyboard and screen
  * reader users can open the file dialog without dragging. Validation errors are announced.
  */
-export function ResumeUpload({ onFileAccepted, disabled = false, className }: ResumeUploadProps) {
+export function ResumeUpload({
+  onFileAccepted,
+  disabled = false,
+  className,
+  hint = "PDF, DOCX or TXT, up to 5 MB. Your file is not stored by this demo.",
+}: ResumeUploadProps) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -99,9 +107,7 @@ export function ResumeUpload({ onFileAccepted, disabled = false, className }: Re
         </div>
         <div>
           <p className="font-semibold">Drag and drop your resume here</p>
-          <p className="text-muted-foreground mt-1 text-sm">
-            PDF or DOCX, up to 5 MB. Your file is not stored by this demo.
-          </p>
+          <p className="text-muted-foreground mt-1 text-sm">{hint}</p>
         </div>
         <Button
           variant="outline"

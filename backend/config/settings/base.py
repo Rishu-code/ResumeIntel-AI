@@ -188,7 +188,21 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    # Named choice sets for resume workflows. Without these names, the generic field names collide.
+    "ENUM_NAME_OVERRIDES": {
+        "ResumeParseJobStatusEnum": "apps.resumes.models.ResumeParseJob.Status",
+        "ResumeVersionSourceEnum": "apps.resumes.models.ResumeVersion.Source",
+        "ResumeSectionKindEnum": "apps.resumes.models.ResumeSection.Kind",
+    },
 }
+
+# --- Resume parsing ---------------------------------------------------------
+RESUME_UPLOAD_ROOT = env.RESUME_UPLOAD_ROOT or str(BASE_DIR.parent / "private_uploads" / "resumes")
+RESUME_MAX_UPLOAD_BYTES = env.RESUME_MAX_UPLOAD_BYTES
+RESUME_MAX_PAGES = env.RESUME_MAX_PAGES
+RESUME_OCR_ENABLED = env.RESUME_OCR_ENABLED
+RESUME_NLP_ENABLED = env.RESUME_NLP_ENABLED
+SPACY_MODEL = env.SPACY_MODEL
 
 # --- Celery -----------------------------------------------------------------
 CELERY_BROKER_URL = env.REDIS_URL

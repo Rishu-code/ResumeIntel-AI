@@ -35,6 +35,23 @@ erDiagram
         uuid version_id FK
         string kind
     }
+    ResumeFile {
+        uuid id PK
+        uuid resume_id FK
+        uuid owner_id FK
+    }
+    ResumeParseJob {
+        uuid id PK
+        uuid owner_id FK
+        uuid resume_id FK
+        uuid source_file_id FK
+        uuid version_id FK
+        string status
+    }
+    ResumeParseResult {
+        uuid id PK
+        uuid version_id FK
+    }
     ResumeAnalysis {
         uuid id PK
         uuid owner_id FK
@@ -239,6 +256,13 @@ erDiagram
     Resume ||--o{ ResumeVersion : "resume"
     User |o--o{ ResumeVersion : "created_by"
     ResumeVersion ||--o{ ResumeSection : "version"
+    Resume ||--|| ResumeFile : "resume"
+    User ||--o{ ResumeFile : "owner"
+    User ||--o{ ResumeParseJob : "owner"
+    Resume ||--o{ ResumeParseJob : "resume"
+    ResumeFile |o--o{ ResumeParseJob : "source_file"
+    ResumeVersion |o--o{ ResumeParseJob : "version"
+    ResumeVersion ||--|| ResumeParseResult : "version"
     User ||--o{ ResumeAnalysis : "owner"
     ResumeVersion ||--o{ ResumeAnalysis : "resume_version"
     JobDescription |o--o{ ResumeAnalysis : "target_job"

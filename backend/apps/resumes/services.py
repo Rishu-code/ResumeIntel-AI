@@ -26,6 +26,10 @@ def create_resume(*, owner: Any, title: str, language: str = "en") -> Resume:
 
 @transaction.atomic
 def soft_delete_resume(resume: Resume, *, actor: Any) -> None:
+    # The original upload is removed at once. Parsed versions stay until retention purges them.
+    from apps.resumes.uploads import delete_source_file
+
+    delete_source_file(resume)
     resume.soft_delete()
     record("resume.deleted", actor=actor, obj=resume)
 

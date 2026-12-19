@@ -47,7 +47,7 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
  * Makes sure the browser holds a CSRF token before an unsafe request. The token is read from the
  * csrftoken cookie that GET /auth/csrf/ sets. Login rotates it, so it is read again each time.
  */
-async function csrfToken(): Promise<string | null> {
+export async function csrfToken(): Promise<string | null> {
   const existing = readCookie(CSRF_COOKIE);
   if (existing) return existing;
   await fetch(`${apiBaseUrl()}/auth/csrf/`, {
@@ -99,6 +99,17 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     });
   }
 
+  return unwrapEnvelope<T>(payload);
+}
+
+/**
+ * The backend wraps every success body as {data, meta}. Callers get the inner data. Payloads
+ * without that shape (for example test doubles or plain files) are returned unchanged.
+ */
+export function unwrapEnvelope<T>(payload: unknown): T {
+  if (typeof payload === "object" && payload !== null && "data" in payload && "meta" in payload) {
+    return (payload as { data: T }).data;
+  }
   return payload as T;
 }
 

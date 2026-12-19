@@ -37,3 +37,4 @@ frontend/.run-*.log
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+private_uploads/

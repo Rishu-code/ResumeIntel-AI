@@ -32,7 +32,12 @@ from apps.jobs.views import JobDescriptionViewSet, JobMatchViewSet, SkillGapView
 from apps.notifications.views import NotificationViewSet
 from apps.payments.views import PaymentViewSet
 from apps.portfolio.views import PortfolioAnalysisViewSet
-from apps.resumes.views import ResumeSectionViewSet, ResumeVersionViewSet, ResumeViewSet
+from apps.resumes.views import (
+    ResumeParseJobViewSet,
+    ResumeSectionViewSet,
+    ResumeVersionViewSet,
+    ResumeViewSet,
+)
 from apps.seo.views import RedirectViewSet, SEOPageViewSet
 from apps.skills.views import SkillViewSet, UserSkillViewSet
 from apps.subscriptions.views import SubscriptionViewSet, UsageRecordViewSet
@@ -41,6 +46,7 @@ router = DefaultRouter()
 router.register("resumes", ResumeViewSet, basename="resume")
 router.register("resume-versions", ResumeVersionViewSet, basename="resume-version")
 router.register("resume-sections", ResumeSectionViewSet, basename="resume-section")
+router.register("resume-parse-jobs", ResumeParseJobViewSet, basename="resume-parse-job")
 router.register("analyses", ResumeAnalysisViewSet, basename="analysis")
 router.register("recommendations", ResumeRecommendationViewSet, basename="recommendation")
 router.register("agent-executions", AgentExecutionViewSet, basename="agent-execution")

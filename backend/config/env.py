@@ -73,6 +73,15 @@ class EnvSettings(BaseSettings):
     GOOGLE_CLIENT_SECRET: SecretStr | None = None
     GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/v1/auth/google/callback/"
 
+    # Resume uploads. Files are stored outside the static and media roots and are never served
+    # directly. The default is a folder under the project root that is git-ignored.
+    RESUME_UPLOAD_ROOT: str = ""
+    RESUME_MAX_UPLOAD_BYTES: int = Field(default=5 * 1024 * 1024, ge=1024)
+    RESUME_MAX_PAGES: int = Field(default=40, ge=1, le=200)
+    RESUME_OCR_ENABLED: bool = False
+    RESUME_NLP_ENABLED: bool = True
+    SPACY_MODEL: str = "en_core_web_sm"
+
     # AI (all optional until AI features are enabled)
     GEMINI_API_KEY: SecretStr | None = None
     GEMINI_MODEL: str = "gemini-2.5-flash"

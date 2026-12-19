@@ -31,7 +31,7 @@ Configured in `config/settings/base.py` (`DATA_RETENTION`) and enforced by `purg
 | App | Models |
 |---|---|
 | `accounts` | User, UserProfile, AuditLog |
-| `resumes` | Resume, ResumeVersion, ResumeSection |
+| `resumes` | Resume, ResumeVersion, ResumeSection, ResumeFile, ResumeParseJob, ResumeParseResult |
 | `analysis` | ResumeAnalysis, ResumeScore, ResumeIssue, ResumeRecommendation, ResumeEvidence, AgentExecution, GuestAnalysis |
 | `jobs` | JobDescription, JobRequirement, JobMatch, SkillGap |
 | `skills` | Skill, UserSkill |
@@ -48,7 +48,7 @@ Configured in `config/settings/base.py` (`DATA_RETENTION`) and enforced by `purg
 | `analytics` | UserFeedback |
 | `notifications` | Notification |
 
-Total domain models: 41.
+Total domain models: 44.
 
 ## Tables
 
@@ -141,7 +141,7 @@ Primary key: UUID (`id`). Table: `resumes_resumeversion`.
 |---|---|---|
 | `resume` | FK → `resumes.Resume` | indexed; on_delete=CASCADE |
 | `version_number` | PositiveIntegerField | validators: MinValueValidator, MaxValueValidator |
-| `source` | CharField | max 16; choices: pasted_text, manual_edit, rewrite_accepted; validators: MaxLengthValidator |
+| `source` | CharField | max 16; choices: pasted_text, manual_edit, rewrite_accepted, upload_parsed; validators: MaxLengthValidator |
 | `content_text` | TextField | validators: validate_not_blank_text, MaxLengthValidator |
 | `content_sha256` | CharField | max 64; validators: MaxLengthValidator |
 | `created_by` | FK → `accounts.User` | indexed; on_delete=SET_NULL; nullable; optional |
@@ -158,7 +158,7 @@ Primary key: UUID (`id`). Table: `resumes_resumesection`.
 | Field | Type | Notes |
 |---|---|---|
 | `version` | FK → `resumes.ResumeVersion` | indexed; on_delete=CASCADE |
-| `kind` | CharField | max 16; choices: summary, experience, education, skills, projects, certifications, other; validators: MaxLengthValidator |
+| `kind` | CharField | max 16; choices: summary, experience, education, skills, objective, projects, certifications, soft_skills, achievements, languages, other; validators: MaxLengthValidator |
 | `heading` | CharField | max 120; optional; validators: MaxLengthValidator |
 | `body` | TextField | optional; validators: MaxLengthValidator |
 | `position` | PositiveIntegerField | validators: MinValueValidator, MaxValueValidator |
@@ -167,6 +167,66 @@ Primary key: UUID (`id`). Table: `resumes_resumesection`.
 Constraints and indexes:
 
 - unique `unique_section_position` on (version, position)
+
+### `resumes.ResumeFile`
+
+The original uploaded document. Stored privately; deleted when the resume is deleted.
+
+Primary key: UUID (`id`). Table: `resumes_resumefile`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `created_at` | DateTimeField | indexed; optional; set on create |
+| `updated_at` | DateTimeField | optional; set on save |
+| `resume` | 1:1 → `resumes.Resume` | unique; on_delete=CASCADE |
+| `owner` | FK → `accounts.User` | indexed; on_delete=CASCADE |
+| `file` | FileField | max 255; nullable; optional |
+| `original_name` | CharField | max 120; validators: MaxLengthValidator |
+| `extension` | CharField | max 4; choices: pdf, docx, txt; validators: MaxLengthValidator |
+| `declared_content_type` | CharField | max 100; optional; validators: MaxLengthValidator |
+| `size_bytes` | PositiveIntegerField | validators: MinValueValidator, MaxValueValidator |
+| `sha256` | CharField | max 64; validators: MaxLengthValidator |
+| `deleted_at` | DateTimeField | nullable; optional |
+
+### `resumes.ResumeParseJob`
+
+Tracks one parse run so the client can poll its state and progress.
+
+Primary key: UUID (`id`). Table: `resumes_resumeparsejob`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `created_at` | DateTimeField | indexed; optional; set on create |
+| `updated_at` | DateTimeField | optional; set on save |
+| `owner` | FK → `accounts.User` | indexed; on_delete=CASCADE |
+| `resume` | FK → `resumes.Resume` | indexed; on_delete=CASCADE |
+| `source_file` | FK → `resumes.ResumeFile` | indexed; on_delete=SET_NULL; nullable; optional |
+| `version` | FK → `resumes.ResumeVersion` | indexed; on_delete=SET_NULL; nullable; optional |
+| `status` | CharField | indexed; max 16; choices: queued, running, succeeded, failed; validators: MaxLengthValidator |
+| `progress` | PositiveSmallIntegerField | validators: MinValueValidator, MaxLengthValidator, MaxValueValidator |
+| `error_code` | CharField | max 40; optional; validators: MaxLengthValidator |
+| `error_message` | CharField | max 300; optional; validators: MaxLengthValidator |
+| `task_id` | CharField | max 64; optional; validators: MaxLengthValidator |
+| `started_at` | DateTimeField | nullable; optional |
+| `finished_at` | DateTimeField | nullable; optional |
+
+Constraints and indexes:
+
+- index `parse_job_resume_status_idx` on (resume, status)
+
+### `resumes.ResumeParseResult`
+
+The validated structured output of one parse, linked to the version it created.
+
+Primary key: UUID (`id`). Table: `resumes_resumeparseresult`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `version` | 1:1 → `resumes.ResumeVersion` | unique; on_delete=CASCADE |
+| `data` | JSONField |  |
+| `pages` | JSONField |  |
+| `overall_confidence` | FloatField |  |
+| `created_at` | DateTimeField | optional; set on create |
 
 ## App: `analysis`
 
