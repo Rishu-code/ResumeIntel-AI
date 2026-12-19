@@ -1,15 +1,85 @@
-"""URLs mounted under /api/<version>/. DRF's URLPathVersioning validates <version>."""
+"""URLs mounted under /api/<version>/. DRF's URLPathVersioning validates <version>.
+
+Every resource is registered on one router so the full surface is visible in one place.
+Ownership is enforced inside each viewset's queryset, not by the URL layout.
+"""
 
 from django.conf import settings
 from django.urls import include, path
-from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
+from rest_framework.routers import DefaultRouter
+
+from apps.accounts.urls import urlpatterns as account_urls
+from apps.analysis.views import (
+    AgentExecutionViewSet,
+    ResumeAnalysisViewSet,
+    ResumeRecommendationViewSet,
+)
+from apps.analytics.views import UserFeedbackViewSet
+from apps.blog.views import BlogCategoryViewSet, BlogPostViewSet, BlogTagViewSet
+from apps.career.views import CareerProfileView, CareerRoadmapViewSet, RoadmapMilestoneViewSet
+from apps.chatbot.views import ChatConversationViewSet, ChatMessageViewSet
+from apps.cover_letters.views import CoverLetterViewSet
+from apps.github_analysis.views import GitHubAnalysisViewSet
+from apps.interviews.views import (
+    InterviewAnswerViewSet,
+    InterviewFeedbackViewSet,
+    InterviewQuestionViewSet,
+    InterviewSessionViewSet,
+)
+from apps.jobs.views import JobDescriptionViewSet, JobMatchViewSet, SkillGapViewSet
+from apps.notifications.views import NotificationViewSet
+from apps.payments.views import PaymentViewSet
+from apps.portfolio.views import PortfolioAnalysisViewSet
+from apps.resumes.views import ResumeSectionViewSet, ResumeVersionViewSet, ResumeViewSet
+from apps.seo.views import RedirectViewSet, SEOPageViewSet
+from apps.skills.views import SkillViewSet, UserSkillViewSet
+from apps.subscriptions.views import SubscriptionViewSet, UsageRecordViewSet
+
+router = DefaultRouter()
+router.register("resumes", ResumeViewSet, basename="resume")
+router.register("resume-versions", ResumeVersionViewSet, basename="resume-version")
+router.register("resume-sections", ResumeSectionViewSet, basename="resume-section")
+router.register("analyses", ResumeAnalysisViewSet, basename="analysis")
+router.register("recommendations", ResumeRecommendationViewSet, basename="recommendation")
+router.register("agent-executions", AgentExecutionViewSet, basename="agent-execution")
+router.register("skills", SkillViewSet, basename="skill")
+router.register("user-skills", UserSkillViewSet, basename="user-skill")
+router.register("job-descriptions", JobDescriptionViewSet, basename="job-description")
+router.register("job-matches", JobMatchViewSet, basename="job-match")
+router.register("skill-gaps", SkillGapViewSet, basename="skill-gap")
+router.register("career/roadmaps", CareerRoadmapViewSet, basename="career-roadmap")
+router.register("career/milestones", RoadmapMilestoneViewSet, basename="roadmap-milestone")
+router.register("interview-sessions", InterviewSessionViewSet, basename="interview-session")
+router.register("interview-questions", InterviewQuestionViewSet, basename="interview-question")
+router.register("interview-answers", InterviewAnswerViewSet, basename="interview-answer")
+router.register("interview-feedback", InterviewFeedbackViewSet, basename="interview-feedback")
+router.register("github-analyses", GitHubAnalysisViewSet, basename="github-analysis")
+router.register("portfolio-analyses", PortfolioAnalysisViewSet, basename="portfolio-analysis")
+router.register("cover-letters", CoverLetterViewSet, basename="cover-letter")
+router.register("chat/conversations", ChatConversationViewSet, basename="chat-conversation")
+router.register("chat/messages", ChatMessageViewSet, basename="chat-message")
+router.register("subscriptions", SubscriptionViewSet, basename="subscription")
+router.register("usage", UsageRecordViewSet, basename="usage")
+router.register("payments", PaymentViewSet, basename="payment")
+router.register("blog/posts", BlogPostViewSet, basename="blog-post")
+router.register("blog/categories", BlogCategoryViewSet, basename="blog-category")
+router.register("blog/tags", BlogTagViewSet, basename="blog-tag")
+router.register("seo/pages", SEOPageViewSet, basename="seo-page")
+router.register("seo/redirects", RedirectViewSet, basename="redirect")
+router.register("feedback", UserFeedbackViewSet, basename="feedback")
+router.register("notifications", NotificationViewSet, basename="notification")
 
 urlpatterns = [
     path("", include("apps.health.urls")),
+    *account_urls,
+    path("career/profile/", CareerProfileView.as_view(), name="career-profile"),
+    path("", include(router.urls)),
 ]
 
 if settings.API_DOCS_ENABLED:
     urlpatterns += [
         path("schema/", SpectacularAPIView.as_view(), name="schema"),
         path("docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
+        path("redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
     ]

@@ -13,3 +13,7 @@ CELERY_TASK_EAGER_PROPAGATES = True
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 API_DOCS_ENABLED = True
 LOGGING["root"]["level"] = "WARNING"  # noqa: F405
+
+# Throttle counters and other cache entries live in process memory, so test runs never share
+# state with Redis or with each other.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}

@@ -29,12 +29,33 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Third party
     "rest_framework",
+    "django_filters",
     "drf_spectacular",
     "corsheaders",
     # Project
     "core.apps.CoreConfig",
     "apps.health.apps.HealthConfig",
+    "apps.accounts",
+    "apps.career",
+    "apps.resumes",
+    "apps.skills",
+    "apps.jobs",
+    "apps.analysis",
+    "apps.interviews",
+    "apps.github_analysis",
+    "apps.portfolio",
+    "apps.cover_letters",
+    "apps.chatbot",
+    "apps.subscriptions",
+    "apps.payments",
+    "apps.blog",
+    "apps.seo",
+    "apps.analytics",
+    "apps.notifications",
 ]
+
+# Custom user model (email login). Must be set before the first migration.
+AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
     "core.middleware.RequestIDMiddleware",
@@ -123,8 +144,10 @@ REST_FRAMEWORK = {
     "VERSION_PARAM": "version",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "core.exceptions.custom_exception_handler",
-    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_RENDERER_CLASSES": ["core.renderers.EnvelopeJSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "DEFAULT_PAGINATION_CLASS": "core.pagination.StandardPagination",
+    "PAGE_SIZE": 20,
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
     ],
@@ -132,9 +155,29 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
+        "rest_framework.throttling.ScopedRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "100/min", "user": "1000/min"},
+    # Global limits plus scoped limits for expensive or abuse-prone endpoints.
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "100/min",
+        "user": "1000/min",
+        "auth": "10/min",
+        "analysis": "30/hour",
+        "chat": "120/hour",
+        "feedback": "10/hour",
+        "uploads": "60/hour",
+    },
     "UNAUTHENTICATED_USER": None,
+}
+
+# Data retention windows (days). `manage.py purge_expired_data` reports by default and
+# deletes only with --execute. Owners' active records are never purged by this command.
+DATA_RETENTION = {
+    "audit_log_days": 365,
+    "notification_days": 90,  # read notifications only
+    "chat_message_days": 365,
+    "agent_execution_days": 90,
+    "deleted_resume_days": 30,  # soft-deleted resumes are removed after this window
 }
 
 SPECTACULAR_SETTINGS = {
@@ -205,3 +248,9 @@ LOGGING = {
         "ai": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
     },
 }
+
+# --- Feature flags -----------------------------------------------------------
+# GitHub consistency analysis needs legal sign-off and a consent design (TASKS.md, Phase 3).
+# Creation is refused until the flag is switched on.
+FEATURE_GITHUB_ANALYSIS = False
+GITHUB_CONSENT_VERSION = "draft-1"  # replace with the approved consent text version

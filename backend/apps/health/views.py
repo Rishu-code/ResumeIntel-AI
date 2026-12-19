@@ -3,6 +3,7 @@ from __future__ import annotations
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
+from rest_framework.renderers import JSONRenderer
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -20,6 +21,7 @@ class LivenessView(APIView):
     permission_classes = [AllowAny]
     authentication_classes: list = []
     throttle_classes: list = []
+    renderer_classes = [JSONRenderer]  # probes return plain JSON, not the API envelope
 
     @extend_schema(responses={200: LivenessSerializer}, tags=["health"])
     def get(self, request: Request, *args: object, **kwargs: object) -> Response:
@@ -35,6 +37,7 @@ class ReadinessView(APIView):
     permission_classes = [AllowAny]
     authentication_classes: list = []
     throttle_classes: list = []
+    renderer_classes = [JSONRenderer]  # probes return plain JSON, not the API envelope
 
     @extend_schema(responses={200: ReadinessSerializer, 503: ReadinessSerializer}, tags=["health"])
     def get(self, request: Request, *args: object, **kwargs: object) -> Response:
