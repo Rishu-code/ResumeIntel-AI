@@ -1,6 +1,6 @@
 # ResumeIntel AI — Tasks
 
-Status: Planning. No application code yet.
+Status: Foundation complete (backend and frontend runtime). Public website and dashboard shell built on the frontend; sign-in, analysis and data features not started.
 Updated: 2026-12-19.
 Owner IDs are roles, not people, until the team is set up.
 Docs: [PRODUCT_REQUIREMENTS](docs/PRODUCT_REQUIREMENTS.md) · [COMPETITOR_ANALYSIS](docs/COMPETITOR_ANALYSIS.md) · [PROJECT_PLAN](docs/PROJECT_PLAN.md) · [USER_JOURNEYS](docs/USER_JOURNEYS.md) · [FEATURE_REQUIREMENTS](docs/FEATURE_REQUIREMENTS.md) · [SEO_STRATEGY](docs/SEO_STRATEGY.md) · [RISK_ANALYSIS](docs/RISK_ANALYSIS.md)
@@ -67,6 +67,32 @@ Verified locally on Windows 11 with Docker Desktop, PowerShell, Python 3.12 (uv)
 - [ ] Authentication, domain models, resume features — Phase 1
 - [ ] Container-level Celery worker check in a Linux container beyond the production stack ping
 - [ ] Load, security and accessibility testing — Phase 1 hardening
+
+## Public website and dashboard shell (completed 2026-12-19, frontend only)
+
+Evidence: `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm test` (21 passed), `npm run build` (all routes listed), production server checked with curl (home 200 with title, description and h1; `/nope` 404; `/robots.txt` and `/sitemap.xml` served; `/dashboard` has `noindex`).
+
+- [x] Design tokens from the brief (primary #4F46E5, secondary #7C3AED, accent #06B6D4, background #F8FAFC, text #0F172A / #64748B, success/warning/error, border #E2E8F0), light default, optional dark mode (`app/globals.css`)
+- [x] Inter font, skip link, reduced-motion support, focus-visible rings
+- [x] Reusable UI: Button, Card, Form fields, Modal (focus trap, Escape, focus restore), Dropdown, Tabs (roving tabindex), Tooltip, Toast region, Badge, Progress, Skeleton, Empty state, Error state, Breadcrumbs, Theme toggle
+- [x] Navbar with mega menu and mobile menu, footer, announcement bar, page shell
+- [x] Resume upload (drag-and-drop and button; PDF/DOCX, 5 MB, empty-file checks, error alert). Nothing is sent to a server.
+- [x] Score indicator with text band labels (not colour only)
+- [x] Homepage sections in the brief's order: hero, upload, interactive sample analysis, features, how it works, ATS demo, heatmap demo, before/after, career intelligence, roles, free tools, pricing (to be announced), FAQ, final CTA
+- [x] Public pages: /about, /features (roadmap section), /pricing, /contact, /resume-analyzer and the other tool, example, template, blog and legal pages from `content/pages.ts`; tool pages are marked planned where the analysis is not built
+- [x] Login and register pages (`noindex`); forms validate with Zod and say that accounts are not connected yet
+- [x] Metadata per page, Open Graph/canonical via `lib/seo.ts`, Organization and FAQ JSON-LD, sitemap.xml, robots.txt
+- [x] Dashboard shell: responsive sidebar and mobile drawer, top bar, notifications panel and profile menu (both marked as demo), planned items shown disabled; overview uses labelled synthetic data and the live backend status card
+- [x] Component and unit tests (`tests/components.test.tsx`, `tests/env.test.ts`, `tests/api-client.test.ts`)
+- [x] Browser check: desktop mega menu opens, Escape closes it and returns focus to its trigger; mobile menu opens; dashboard drawer moves focus in, traps Tab and closes on Escape (fixed: focus did not move into the drawer; mega menu panel was clipped at the left edge, now anchored to the trigger)
+- [x] Contrast audit (WCAG 2.1 AA, computed for every text pair in light and dark). Fixed: neutral badge text, warning/success badge tints, form input borders (new `--input-border` token, 3.6:1 light, 3.7:1 dark). Non-text decorative borders (#e2e8f0) intentionally stay below 3:1
+- [x] Lighthouse (mobile emulation, production build): home, features, resume-analyzer score performance 98, accessibility 100, best practices 100, SEO 100. Login scores SEO 66 only because the page is intentionally `noindex`
+- [x] Mobile layout at 390 px checked for home and dashboard (no horizontal overflow; screenshots reviewed)
+- [ ] Legal pages (privacy, terms) need review by a qualified person before launch; they are marked DRAFT
+- [ ] Pricing amounts are not set; the page says "to be announced"
+- [ ] Customer reviews, partner logos, user counts and success statistics: intentionally absent until real data exists
+
+Deferred to later phases: sign-in and sign-up backend, resume analysis service, contact form delivery, real dashboard data.
 
 ## Phase 0 — Planning and validation
 

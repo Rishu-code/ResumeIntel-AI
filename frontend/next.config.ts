@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   reactStrictMode: true,
   poweredByHeader: false,
-  typedRoutes: true,
+  typedRoutes: false,
   async headers() {
     return [
       {
