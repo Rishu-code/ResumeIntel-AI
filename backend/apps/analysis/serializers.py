@@ -26,7 +26,21 @@ def _jobs_for(user: Any) -> Any:
 class ResumeIssueSerializer(serializers.ModelSerializer):
     class Meta:
         model = ResumeIssue
-        fields = ["id", "severity", "category", "rule_code", "message", "section"]
+        fields = [
+            "id",
+            "issue_id",
+            "severity",
+            "category",
+            "rule_code",
+            "confidence",
+            "message",
+            "explanation",
+            "suggestion",
+            "source_text",
+            "evidence_ref",
+            "score_impact",
+            "section",
+        ]
         read_only_fields = fields
 
 
@@ -84,6 +98,8 @@ class ResumeAnalysisSerializer(serializers.ModelSerializer):
             "overall": obj.score.overall,
             "category_scores": obj.score.category_scores,
             "formula_version": obj.score.formula_version,
+            "confidence": obj.score.confidence,
+            "methodology": obj.score.methodology,
         }
 
     def get_issues(self, obj: ResumeAnalysis) -> list[dict[str, Any]]:

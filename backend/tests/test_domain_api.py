@@ -299,7 +299,7 @@ def test_duplicate_resume_title_is_rejected_by_the_api(
     assert "title" in response.json()["error"]["details"]
 
 
-def test_analysis_queues_without_inventing_results(
+def test_analysis_runs_scoring_and_stores_results(
     client_a: APIClient, version_a: ResumeVersion
 ) -> None:
     response = client_a.post(
@@ -307,10 +307,10 @@ def test_analysis_queues_without_inventing_results(
     )
     assert response.status_code == 201
     data = _data(response)
-    assert data["status"] == "queued"
-    assert data["score"] is None
-    assert data["issues"] == []
-    assert data["recommendations"] == []
+    assert data["status"] == "completed"
+    assert data["score"]["overall"] >= 0
+    assert data["issues"]
+    assert data["recommendations"] is not None
     assert UsageRecord.objects.filter(
         owner=version_a.resume.owner, feature="resume_analysis"
     ).exists()

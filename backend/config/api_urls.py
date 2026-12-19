@@ -11,6 +11,13 @@ from rest_framework.routers import DefaultRouter
 
 from apps.accounts.urls import urlpatterns as account_urls
 from apps.analysis.guest_views import GuestAnalysisDetailView, GuestAnalysisView
+from apps.analysis.resume_views import (
+    ResumeAnalysisView,
+    ResumeAnalyzeView,
+    ResumeIssuesView,
+    ResumeRecommendationsView,
+    ResumeScoresView,
+)
 from apps.analysis.views import (
     AgentExecutionViewSet,
     ResumeAnalysisViewSet,
@@ -87,6 +94,15 @@ urlpatterns = [
         name="guest-analysis-detail",
     ),
     path("career/profile/", CareerProfileView.as_view(), name="career-profile"),
+    path("resumes/<uuid:pk>/analyze/", ResumeAnalyzeView.as_view(), name="resume-analyze"),
+    path("resumes/<uuid:pk>/analysis/", ResumeAnalysisView.as_view(), name="resume-analysis"),
+    path("resumes/<uuid:pk>/scores/", ResumeScoresView.as_view(), name="resume-scores"),
+    path("resumes/<uuid:pk>/issues/", ResumeIssuesView.as_view(), name="resume-issues"),
+    path(
+        "resumes/<uuid:pk>/recommendations/",
+        ResumeRecommendationsView.as_view(),
+        name="resume-recommendations",
+    ),
     path("", include(router.urls)),
 ]
 

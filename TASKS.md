@@ -203,6 +203,38 @@ Known gaps and deferred:
 - [ ] Marketing tool pages still check the file in the browser only and do not upload (there is no account there).
 - [ ] Resume analysis and scoring are not part of this phase.
 
+## Phase 7 — Explainable ATS scoring engine (completed 2026-12-20)
+
+Deterministic rules only; no LLM is used for any score (`methodology.llm_used = false`).
+Rubric version `1.0.0`. Code: `backend/apps/analysis/scoring/`.
+
+- [x] 37 registered rules across 8 categories (ATS, skills, experience, keywords, achievements,
+      formatting, grammar, completeness); boundary tests for each rule.
+- [x] Job-targeted weights 20/20/15/15/10/10/5/5 and a separate general rubric (keywords 0%);
+      weights overridable via `settings.RESUME_SCORING`, validated to sum to 100.
+- [x] Missing information is not applicable (excluded from the denominator) and lowers the
+      confidence value instead of being penalised.
+- [x] Issues carry ID, category, severity (critical/high/medium/low/passed), original text,
+      explanation, suggestion, evidence reference, score impact and a confidence level.
+- [x] Score impacts sum to 100 minus the overall score (tested).
+- [x] Endpoints: `POST /resumes/{id}/analyze/`, `GET /resumes/{id}/analysis/`,
+      `GET /resumes/{id}/scores/`, `GET /resumes/{id}/issues/` (filters `severity`, `category`),
+      `GET /resumes/{id}/recommendations/`. Ownership enforced; anonymous access refused.
+- [x] `POST /analyses/` now runs the engine (it previously left rows queued).
+- [x] Migration `analysis.0003_scoring_engine`.
+- [x] Disclaimer: scores are estimates by ResumeIntel AI, not employer ATS results.
+- [x] Protected characteristics: no rule reads names, photos or personal attributes.
+
+Not done in this phase (also listed in the methodology `not_evaluated` field):
+- Spelling check (no dictionary bundled), graphics detection, scanned-page layout (OCR off),
+  semantic embeddings (keyword and skill based only), broken-link checks (links are not fetched).
+- Celery and progress tracking: analysis runs synchronously because it is deterministic and fast.
+  Duplicate-job prevention is not implemented.
+- spaCy is not used by the scoring rules; they rely on the fixed lexicons in `lexicons.py`.
+- LLM-generated explanations were not added.
+
+Phases 8 to 18 from the later roadmap request are not started.
+
 ## Phase 0 — Planning and validation
 
 ### Documentation

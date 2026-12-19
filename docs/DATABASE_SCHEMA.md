@@ -264,6 +264,8 @@ Primary key: UUID (`id`). Table: `analysis_resumescore`.
 | `overall` | PositiveSmallIntegerField | validators: MaxValueValidator, MinValueValidator |
 | `category_scores` | JSONField | optional |
 | `formula_version` | CharField | max 16; validators: MaxLengthValidator |
+| `confidence` | PositiveSmallIntegerField | validators: MaxValueValidator, MinValueValidator |
+| `methodology` | JSONField | optional |
 
 Constraints and indexes:
 
@@ -278,10 +280,17 @@ Primary key: UUID (`id`). Table: `analysis_resumeissue`.
 | `created_at` | DateTimeField | indexed; optional; set on create |
 | `updated_at` | DateTimeField | optional; set on save |
 | `analysis` | FK → `analysis.ResumeAnalysis` | indexed; on_delete=CASCADE |
-| `severity` | CharField | max 8; choices: info, warning, error; validators: MaxLengthValidator |
+| `issue_id` | CharField | max 16; validators: MaxLengthValidator |
+| `severity` | CharField | max 8; choices: critical, high, medium, low, passed; validators: MaxLengthValidator |
 | `category` | CharField | max 32; validators: MaxLengthValidator |
 | `rule_code` | CharField | max 64; validators: MaxLengthValidator |
+| `confidence` | CharField | max 8; optional; validators: MaxLengthValidator |
 | `message` | CharField | max 500; validators: validate_not_blank_text, MaxLengthValidator |
+| `explanation` | TextField | max 2000; optional |
+| `suggestion` | TextField | max 2000; optional |
+| `source_text` | TextField | max 500; optional |
+| `evidence_ref` | CharField | max 120; optional; validators: MaxLengthValidator |
+| `score_impact` | DecimalField | validators: DecimalValidator |
 | `section` | FK → `resumes.ResumeSection` | indexed; on_delete=SET_NULL; nullable; optional |
 
 Constraints and indexes:

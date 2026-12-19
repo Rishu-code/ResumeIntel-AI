@@ -211,8 +211,13 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | PUT | `/api/v1/resumes/{id}/` | `api_v1_resumes_update` | — | 200 |
 | PATCH | `/api/v1/resumes/{id}/` | `api_v1_resumes_partial_update` | — | 200 |
 | DELETE | `/api/v1/resumes/{id}/` | `api_v1_resumes_destroy` | — | 204 |
+| GET | `/api/v1/resumes/{id}/analysis/` | `api_v1_resumes_analysis_retrieve` | — | 200 |
+| POST | `/api/v1/resumes/{id}/analyze/` | `api_v1_resumes_analyze_create` | — | 200 |
+| GET | `/api/v1/resumes/{id}/issues/` | `api_v1_resumes_issues_list` | `page`, `page_size` | 200 |
 | POST | `/api/v1/resumes/{id}/parse/` | `api_v1_resumes_parse_create` | — | 202 |
 | GET | `/api/v1/resumes/{id}/preview/` | `api_v1_resumes_preview_retrieve` | `version` | 200 |
+| GET | `/api/v1/resumes/{id}/recommendations/` | `api_v1_resumes_recommendations_list` | `page`, `page_size` | 200 |
+| GET | `/api/v1/resumes/{id}/scores/` | `api_v1_resumes_scores_retrieve` | — | 200 |
 | GET | `/api/v1/resumes/{id}/versions/` | `api_v1_resumes_versions_list` | `language`, `ordering`, `page`, `page_size`, `search` | 200 |
 | GET | `/api/v1/seo/pages/` | `api_v1_seo_pages_list` | `noindex`, `ordering`, `page`, `page_size`, `path`, `search` | 200 |
 | GET | `/api/v1/seo/pages/{id}/` | `api_v1_seo_pages_retrieve` | — | 200 |

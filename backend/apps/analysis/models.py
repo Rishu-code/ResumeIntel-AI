@@ -64,6 +64,8 @@ class ResumeScore(TimeStampedModel):
     )
     category_scores = models.JSONField(default=dict, blank=True)
     formula_version = models.CharField(max_length=16)
+    confidence = models.PositiveSmallIntegerField(default=0, validators=[MaxValueValidator(100)])
+    methodology = models.JSONField(default=dict, blank=True)
 
     class Meta:
         constraints = [
@@ -79,15 +81,24 @@ class ResumeScore(TimeStampedModel):
 
 class ResumeIssue(TimeStampedModel):
     class Severity(models.TextChoices):
-        INFO = "info", "Info"
-        WARNING = "warning", "Warning"
-        ERROR = "error", "Error"
+        CRITICAL = "critical", "Critical"
+        HIGH = "high", "High priority"
+        MEDIUM = "medium", "Medium priority"
+        LOW = "low", "Low priority"
+        PASSED = "passed", "Passed"
 
     analysis = models.ForeignKey(ResumeAnalysis, on_delete=models.CASCADE, related_name="issues")
+    issue_id = models.CharField(max_length=16, default="")
     severity = models.CharField(max_length=8, choices=Severity.choices)
     category = models.CharField(max_length=32)
     rule_code = models.CharField(max_length=64)
+    confidence = models.CharField(max_length=8, blank=True)
     message = models.CharField(max_length=500, validators=[validate_not_blank_text])
+    explanation = models.TextField(max_length=2000, blank=True)
+    suggestion = models.TextField(max_length=2000, blank=True)
+    source_text = models.TextField(max_length=500, blank=True)
+    evidence_ref = models.CharField(max_length=120, blank=True)
+    score_impact = models.DecimalField(max_digits=6, decimal_places=2, default=0)
     section = models.ForeignKey(
         "resumes.ResumeSection",
         on_delete=models.SET_NULL,
@@ -97,7 +108,7 @@ class ResumeIssue(TimeStampedModel):
     )
 
     class Meta:
-        ordering = ["severity", "rule_code"]
+        ordering = ["issue_id"]
         indexes = [models.Index(fields=["analysis", "severity"], name="issue_analysis_sev_idx")]
 
     def __str__(self) -> str:
