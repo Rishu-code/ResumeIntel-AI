@@ -26,7 +26,7 @@ def _cutoff(days: int) -> object:
 
 def _targets() -> list[tuple[str, QuerySet]]:
     from apps.accounts.models import AuditLog
-    from apps.analysis.models import AgentExecution
+    from apps.analysis.models import AgentExecution, GuestAnalysis
     from apps.chatbot.models import ChatMessage
     from apps.notifications.models import Notification
     from apps.resumes.models import Resume
@@ -53,6 +53,10 @@ def _targets() -> list[tuple[str, QuerySet]]:
             AgentExecution.objects.filter(
                 created_at__lt=_cutoff(retention["agent_execution_days"]),
             ),
+        ),
+        (
+            "guest_analyses_expired",
+            GuestAnalysis.objects.filter(expires_at__lt=timezone.now()),
         ),
         (
             "soft_deleted_resumes",

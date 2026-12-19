@@ -7,11 +7,28 @@ from apps.accounts.models import AuditLog, User, UserProfile
 class UserAdmin(admin.ModelAdmin):
     """Staff can see and deactivate accounts. Passwords are never editable here."""
 
-    list_display = ["email", "is_active", "is_staff", "date_joined"]
+    list_display = [
+        "email",
+        "is_active",
+        "is_staff",
+        "admin_role",
+        "email_verified_at",
+        "date_joined",
+    ]
     list_filter = ["is_active", "is_staff"]
     search_fields = ["email"]
     ordering = ["email"]
-    readonly_fields = ["id", "password", "date_joined", "last_login", "updated_at"]
+    # admin_role is read-only here: granting it is a super-administrator action in the API
+    # (audited), so a staff login cannot promote itself from this page.
+    readonly_fields = [
+        "id",
+        "password",
+        "admin_role",
+        "email_verified_at",
+        "date_joined",
+        "last_login",
+        "updated_at",
+    ]
     exclude = ["first_name", "last_name"]
     fields = [
         "id",
@@ -20,6 +37,8 @@ class UserAdmin(admin.ModelAdmin):
         "is_active",
         "is_staff",
         "is_superuser",
+        "admin_role",
+        "email_verified_at",
         "groups",
         "user_permissions",
         "date_joined",

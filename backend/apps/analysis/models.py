@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from django.conf import settings
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MaxLengthValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 
-from core.models import TimeStampedModel
+from core.models import TimeStampedModel, UUIDModel
 from core.validators import validate_not_blank_text
 
 
@@ -210,3 +210,32 @@ class AgentExecution(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.agent_name} ({self.status})"
+
+
+class GuestAnalysis(TimeStampedModel, UUIDModel):
+    """Resume text submitted without an account. Kept only until `expires_at`, then purged.
+
+    Rows are tied to a hashed guest token (a random, HttpOnly cookie) and a hashed client
+    address, so the quota and lookups never store either value in plain text.
+    """
+
+    token_hash = models.CharField(max_length=64, db_index=True)
+    ip_hash = models.CharField(max_length=64, blank=True, db_index=True)
+    resume_text = models.TextField(
+        validators=[MaxLengthValidator(20000), validate_not_blank_text],
+    )
+    status = models.CharField(
+        max_length=16,
+        choices=ResumeAnalysis.Status.choices,
+        default=ResumeAnalysis.Status.QUEUED,
+    )
+    expires_at = models.DateTimeField(db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["token_hash", "created_at"], name="guest_token_created_idx")
+        ]
+
+    def __str__(self) -> str:
+        return f"Guest analysis {self.pk} ({self.status})"

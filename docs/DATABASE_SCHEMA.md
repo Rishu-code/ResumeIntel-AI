@@ -32,7 +32,7 @@ Configured in `config/settings/base.py` (`DATA_RETENTION`) and enforced by `purg
 |---|---|
 | `accounts` | User, UserProfile, AuditLog |
 | `resumes` | Resume, ResumeVersion, ResumeSection |
-| `analysis` | ResumeAnalysis, ResumeScore, ResumeIssue, ResumeRecommendation, ResumeEvidence, AgentExecution |
+| `analysis` | ResumeAnalysis, ResumeScore, ResumeIssue, ResumeRecommendation, ResumeEvidence, AgentExecution, GuestAnalysis |
 | `jobs` | JobDescription, JobRequirement, JobMatch, SkillGap |
 | `skills` | Skill, UserSkill |
 | `career` | CareerProfile, CareerRoadmap, RoadmapMilestone |
@@ -48,7 +48,7 @@ Configured in `config/settings/base.py` (`DATA_RETENTION`) and enforced by `purg
 | `analytics` | UserFeedback |
 | `notifications` | Notification |
 
-Total domain models: 40.
+Total domain models: 41.
 
 ## Tables
 
@@ -71,6 +71,8 @@ Primary key: UUID (`id`). Table: `accounts_user`.
 | `is_active` | BooleanField |  |
 | `date_joined` | DateTimeField |  |
 | `email` | EmailField | unique; max 254; validators: EmailValidator, MaxLengthValidator |
+| `email_verified_at` | DateTimeField | nullable; optional |
+| `admin_role` | CharField | max 32; optional; choices: , administrator, super_administrator; validators: MaxLengthValidator |
 | `updated_at` | DateTimeField | optional; set on save |
 | `groups` | M2M → `auth.Group` | optional |
 | `user_permissions` | M2M → `auth.Permission` | optional |
@@ -287,6 +289,26 @@ Primary key: UUID (`id`). Table: `analysis_agentexecution`.
 Constraints and indexes:
 
 - check `agent_cost_non_negative`
+
+### `analysis.GuestAnalysis`
+
+Resume text submitted without an account. Kept only until `expires_at`, then purged.
+
+Primary key: UUID (`id`). Table: `analysis_guestanalysis`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `created_at` | DateTimeField | indexed; optional; set on create |
+| `updated_at` | DateTimeField | optional; set on save |
+| `token_hash` | CharField | indexed; max 64; validators: MaxLengthValidator |
+| `ip_hash` | CharField | indexed; max 64; optional; validators: MaxLengthValidator |
+| `resume_text` | TextField | validators: MaxLengthValidator, validate_not_blank_text |
+| `status` | CharField | max 16; choices: queued, running, completed, failed; validators: MaxLengthValidator |
+| `expires_at` | DateTimeField | indexed |
+
+Constraints and indexes:
+
+- index `guest_token_created_idx` on (token_hash, created_at)
 
 ## App: `jobs`
 
@@ -648,7 +670,7 @@ Primary key: UUID (`id`). Table: `subscriptions_subscription`.
 | `created_at` | DateTimeField | indexed; optional; set on create |
 | `updated_at` | DateTimeField | optional; set on save |
 | `owner` | FK → `accounts.User` | indexed; on_delete=CASCADE |
-| `plan` | CharField | max 8; choices: free, pro; validators: MaxLengthValidator |
+| `plan` | CharField | max 8; choices: free, pro, premium; validators: MaxLengthValidator |
 | `status` | CharField | max 10; choices: active, cancelled, past_due; validators: MaxLengthValidator |
 | `current_period_start` | DateTimeField | nullable; optional |
 | `current_period_end` | DateTimeField | nullable; optional |

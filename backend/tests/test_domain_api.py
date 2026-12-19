@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from datetime import timedelta
 from typing import Any
 
 import pytest
+from django.core import mail
 from rest_framework.test import APIClient
 
 from apps.analysis.models import ResumeAnalysis
@@ -28,19 +30,37 @@ def _data(response: Any) -> Any:
 # --- Accounts -----------------------------------------------------------------
 
 
-def test_register_login_and_me_round_trip(anon_client: APIClient) -> None:
-    response = anon_client.post(
-        f"{API}/auth/register/",
-        {
-            "email": "New.User@Example.test",
-            "password": "a-long-enough-pass-1",
-            "display_name": "New",
-        },
-        format="json",
-    )
+def test_register_login_and_me_round_trip(
+    anon_client: APIClient, django_capture_on_commit_callbacks: Any
+) -> None:
+    with django_capture_on_commit_callbacks(execute=True):
+        response = anon_client.post(
+            f"{API}/auth/register/",
+            {
+                "email": "New.User@Example.test",
+                "password": "a-long-enough-pass-1",
+                "display_name": "New",
+            },
+            format="json",
+        )
     assert response.status_code == 201
     assert _data(response)["email"] == "new.user@example.test"
     assert "password" not in response.json()["data"]
+
+    # Unverified accounts cannot log in yet.
+    blocked = anon_client.post(
+        f"{API}/auth/login/",
+        {"email": "new.user@example.test", "password": "a-long-enough-pass-1"},
+        format="json",
+    )
+    assert blocked.status_code == 403
+    assert blocked.json()["error"]["code"] == "email_not_verified"
+
+    # The verification link is in the outbox (locmem backend under pytest).
+    body = mail.outbox[-1].body
+    token = re.search(r"token=([^\s]+)", body).group(1)
+    verified = anon_client.post(f"{API}/auth/verify-email/", {"token": token}, format="json")
+    assert verified.status_code == 200
 
     login = anon_client.post(
         f"{API}/auth/login/",

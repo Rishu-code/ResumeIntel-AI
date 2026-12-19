@@ -17,7 +17,7 @@ export default function RegisterPage() {
       <div className="mx-auto max-w-md">
         <PageHeader
           title="Create account"
-          lead="Accounts are not connected yet. This form only checks what you type."
+          lead="We will email you a link to verify your address before you can log in."
         />
         <div className="mt-8">
           <RegisterForm />

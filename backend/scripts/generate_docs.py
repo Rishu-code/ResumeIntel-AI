@@ -405,6 +405,12 @@ def build_api_documentation(schema: dict) -> str:
         "without the envelope, for load balancers.",
         "",
         "## Authentication",
+        "Accounts must verify their email before they can log in (`email_not_verified`, 403). "
+        "Five failed passwords for one address lock it for 15 minutes (`login_locked`, 429). "
+        "Sessions end after 3 days idle and 30 days from login. "
+        "`POST /api/v1/auth/refresh/` rotates the session id but never extends the 30-day limit. "
+        "Changing the password signs out every other session.",
+        "",
         "",
         "Session authentication. The SPA first calls `GET /api/v1/auth/csrf/`, which sets the "
         "`csrftoken` cookie. Unsafe requests (POST, PATCH, DELETE) then send that value in the "
@@ -447,6 +453,10 @@ def build_api_documentation(schema: dict) -> str:
         "- **GitHub analysis:** disabled by `FEATURE_GITHUB_ANALYSIS = False`. Creating one "
         "returns `permission_denied`. Enabling it needs legal sign-off on the consent text "
         "(`GITHUB_CONSENT_VERSION`).",
+        "- **Guest analysis:** `POST /api/v1/guest/analyses/` accepts resume text without an "
+        "account. It is limited per browser and per address per day, and the text is deleted "
+        "after 24 hours. "
+        "Results stay `queued` until the analysis engine exists.",
         "- **Billing:** `subscriptions` and `payments` are read-only in the API. Plan limits "
         "are recorded (`UsageRecord`) but not enforced yet.",
         "",

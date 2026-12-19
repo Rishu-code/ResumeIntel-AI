@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 from django.core.cache import cache
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User, UserProfile
@@ -24,6 +25,8 @@ def _clear_cache() -> None:
 def make_user(db: Any) -> Callable[..., User]:
     def _make(email: str) -> User:
         user = User.objects.create_user(email=email, password=PASSWORD)
+        user.email_verified_at = timezone.now()
+        user.save(update_fields=["email_verified_at"])
         UserProfile.objects.create(user=user, display_name=email.split("@")[0])
         return user
 

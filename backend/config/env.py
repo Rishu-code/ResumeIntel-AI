@@ -57,6 +57,22 @@ class EnvSettings(BaseSettings):
     SECURE_SSL_REDIRECT: bool = False
     SECURE_HSTS_SECONDS: int = Field(default=0, ge=0)
 
+    # Email. Development prints messages to the console; production must use SMTP.
+    EMAIL_BACKEND: str = "django.core.mail.backends.console.EmailBackend"
+    EMAIL_HOST: str = "localhost"
+    EMAIL_PORT: int = Field(default=587, ge=1, le=65535)
+    EMAIL_HOST_USER: str = ""
+    EMAIL_HOST_PASSWORD: SecretStr | None = None
+    EMAIL_USE_TLS: bool = True
+    DEFAULT_FROM_EMAIL: str = "ResumeIntel AI <no-reply@localhost>"
+    # Where emailed links point (verification, password reset) and where Google sends users back.
+    FRONTEND_BASE_URL: str = "http://localhost:3000"
+
+    # Google OAuth. Optional: the Google endpoints answer 503 until both values are set.
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: SecretStr | None = None
+    GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/v1/auth/google/callback/"
+
     # AI (all optional until AI features are enabled)
     GEMINI_API_KEY: SecretStr | None = None
     GEMINI_MODEL: str = "gemini-2.5-flash"
@@ -91,6 +107,8 @@ class EnvSettings(BaseSettings):
             problems.append("DJANGO_ALLOWED_HOSTS must not contain '*' in production")
         if self.API_DOCS_ENABLED:
             problems.append("API_DOCS_ENABLED must be false in production")
+        if self.EMAIL_BACKEND.endswith("console.EmailBackend"):
+            problems.append("EMAIL_BACKEND must be SMTP (or another real backend) in production")
         if problems:
             raise ValueError("; ".join(problems))
         return self

@@ -95,6 +95,9 @@ class Command(BaseCommand):
 
     def _seed_user(self, email: str, password: str, letter: str) -> None:
         user = User.objects.create_user(email=email, password=password)
+        # Demo accounts are verified so they can log in straight away (development only).
+        user.email_verified_at = timezone.now()
+        user.save(update_fields=["email_verified_at"])
         UserProfile.objects.create(user=user, display_name=f"Demo user {letter.upper()}")
         CareerProfile.objects.create(
             user=user,

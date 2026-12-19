@@ -11,6 +11,7 @@ class Subscription(TimeStampedModel):
     class Plan(models.TextChoices):
         FREE = "free", "Free"
         PRO = "pro", "Pro"
+        PREMIUM = "premium", "Premium"
 
     class Status(models.TextChoices):
         ACTIVE = "active", "Active"

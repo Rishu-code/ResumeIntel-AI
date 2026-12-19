@@ -38,12 +38,29 @@ class UserManager(BaseUserManager["User"]):
         return self._create(email, password, **extra)
 
 
+class AdminRole(models.TextChoices):
+    """Administrative permissions. Separate from subscription plans (see entitlements)."""
+
+    NONE = "", "None"
+    ADMINISTRATOR = "administrator", "Administrator"
+    SUPER_ADMINISTRATOR = "super_administrator", "Super administrator"
+
+
 class User(AbstractUser):
-    """Account identified by email. The primary key is a UUID."""
+    """Account identified by email. The primary key is a UUID.
+
+    Guests are anonymous requests and have no row. Free, Pro and Premium are subscription
+    plans (apps.subscriptions). Administrator roles live in `admin_role`; they grant
+    administrative actions only, never plan features.
+    """
 
     username = None  # type: ignore[assignment]
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email = models.EmailField("email address", unique=True)
+    email_verified_at = models.DateTimeField(null=True, blank=True)
+    admin_role = models.CharField(
+        max_length=32, choices=AdminRole.choices, blank=True, default=AdminRole.NONE
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     USERNAME_FIELD = "email"
@@ -56,6 +73,18 @@ class User(AbstractUser):
 
     def __str__(self) -> str:
         return self.email
+
+    @property
+    def is_email_verified(self) -> bool:
+        return self.email_verified_at is not None
+
+    @property
+    def is_administrator(self) -> bool:
+        return self.admin_role in (AdminRole.ADMINISTRATOR, AdminRole.SUPER_ADMINISTRATOR)
+
+    @property
+    def is_super_administrator(self) -> bool:
+        return self.admin_role == AdminRole.SUPER_ADMINISTRATOR or self.is_superuser
 
 
 class UserProfile(TimeStampedModel):

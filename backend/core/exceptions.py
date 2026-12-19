@@ -54,6 +54,9 @@ def build_error_body(
 
 
 def _code_for(exc: Exception, status_code: int) -> str:
+    explicit = getattr(exc, "error_code", None)  # domain errors name their own code
+    if explicit:
+        return str(explicit)
     for exc_type, code in _CODE_BY_EXCEPTION.items():
         if isinstance(exc, exc_type):
             return code

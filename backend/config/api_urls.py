@@ -10,6 +10,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, Spec
 from rest_framework.routers import DefaultRouter
 
 from apps.accounts.urls import urlpatterns as account_urls
+from apps.analysis.guest_views import GuestAnalysisDetailView, GuestAnalysisView
 from apps.analysis.views import (
     AgentExecutionViewSet,
     ResumeAnalysisViewSet,
@@ -73,6 +74,12 @@ router.register("notifications", NotificationViewSet, basename="notification")
 urlpatterns = [
     path("", include("apps.health.urls")),
     *account_urls,
+    path("guest/analyses/", GuestAnalysisView.as_view(), name="guest-analyses"),
+    path(
+        "guest/analyses/<uuid:pk>/",
+        GuestAnalysisDetailView.as_view(),
+        name="guest-analysis-detail",
+    ),
     path("career/profile/", CareerProfileView.as_view(), name="career-profile"),
     path("", include(router.urls)),
 ]

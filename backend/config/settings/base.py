@@ -149,7 +149,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "core.pagination.StandardPagination",
     "PAGE_SIZE": 20,
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.SessionAuthentication",
+        "apps.accounts.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticatedOrReadOnly"],
     "DEFAULT_THROTTLE_CLASSES": [
@@ -166,6 +166,8 @@ REST_FRAMEWORK = {
         "chat": "120/hour",
         "feedback": "10/hour",
         "uploads": "60/hour",
+        "export": "5/hour",
+        "guest_analysis": "10/hour",
     },
     "UNAUTHENTICATED_USER": None,
 }
@@ -206,6 +208,38 @@ GEMINI_API_KEY = env.GEMINI_API_KEY.get_secret_value() if env.GEMINI_API_KEY els
 GEMINI_MODEL = env.GEMINI_MODEL
 EMBEDDING_MODEL = env.EMBEDDING_MODEL
 LANGSMITH_TRACING = env.LANGSMITH_TRACING
+
+# --- Accounts, sessions and email (Phase 5) ---------------------------------
+# Sessions are the access credential: an HttpOnly cookie, sliding idle timeout, and an
+# absolute limit from login that refresh cannot extend.
+SESSION_COOKIE_AGE = 3 * 24 * 3600  # idle timeout (seconds), renewed on every request
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_ABSOLUTE_MAX_AGE = 30 * 24 * 3600  # hard limit from login (seconds)
+PASSWORD_RESET_TIMEOUT = 3600  # reset links expire after one hour
+EMAIL_VERIFICATION_TIMEOUT = 48 * 3600  # verification links expire after 48 hours
+LOGIN_LOCKOUT_ATTEMPTS = 5  # failed logins per email before a temporary lockout
+LOGIN_LOCKOUT_SECONDS = 15 * 60
+OAUTH_STATE_MAX_AGE = 600  # seconds a Google sign-in may take from start to callback
+GUEST_ANALYSIS_LIMITS = {
+    "per_token_per_day": 3,  # per guest browser
+    "per_ip_per_day": 20,  # per client address, hashed
+    "retention_hours": 24,  # guest resume text is deleted after this
+}
+
+EMAIL_BACKEND = env.EMAIL_BACKEND
+EMAIL_HOST = env.EMAIL_HOST
+EMAIL_PORT = env.EMAIL_PORT
+EMAIL_HOST_USER = env.EMAIL_HOST_USER
+EMAIL_HOST_PASSWORD = env.EMAIL_HOST_PASSWORD.get_secret_value() if env.EMAIL_HOST_PASSWORD else ""
+EMAIL_USE_TLS = env.EMAIL_USE_TLS
+DEFAULT_FROM_EMAIL = env.DEFAULT_FROM_EMAIL
+FRONTEND_BASE_URL = env.FRONTEND_BASE_URL.rstrip("/")
+
+GOOGLE_CLIENT_ID = env.GOOGLE_CLIENT_ID
+GOOGLE_CLIENT_SECRET = (
+    env.GOOGLE_CLIENT_SECRET.get_secret_value() if env.GOOGLE_CLIENT_SECRET else ""
+)
+GOOGLE_REDIRECT_URI = env.GOOGLE_REDIRECT_URI
 
 # --- Security defaults (overridden in production) ---------------------------
 SESSION_COOKIE_HTTPONLY = True

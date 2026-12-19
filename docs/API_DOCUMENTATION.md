@@ -39,6 +39,8 @@ Error codes produced by the API: `validation_error`, `parse_error`, `not_authent
 Health probes (`/healthz/`, `/api/v1/health/live/`, `/api/v1/health/ready/`) return plain JSON without the envelope, for load balancers.
 
 ## Authentication
+Accounts must verify their email before they can log in (`email_not_verified`, 403). Five failed passwords for one address lock it for 15 minutes (`login_locked`, 429). Sessions end after 3 days idle and 30 days from login. `POST /api/v1/auth/refresh/` rotates the session id but never extends the 30-day limit. Changing the password signs out every other session.
+
 
 Session authentication. The SPA first calls `GET /api/v1/auth/csrf/`, which sets the `csrftoken` cookie. Unsafe requests (POST, PATCH, DELETE) then send that value in the `X-CSRFToken` header. Login and logout enforce the CSRF check explicitly, because DRF views are CSRF-exempt by default.
 
@@ -64,6 +66,8 @@ Default permission: `IsAuthenticatedOrReadOnly`. Private resources also check ow
 | `chat` | 120/hour |
 | `feedback` | 10/hour |
 | `uploads` | 60/hour |
+| `export` | 5/hour |
+| `guest_analysis` | 10/hour |
 
 Throttled requests return status 429 with the code `rate_limited`. Test settings use an in-memory cache so counters do not leak between tests.
 
@@ -72,6 +76,7 @@ Throttled requests return status 429 with the code `rate_limited`. Test settings
 - **Resume analysis:** `POST /api/v1/analyses/` only queues a `ResumeAnalysis` (status `queued`). No score, issue or recommendation is generated yet, so the analysis engine is not implemented. Scores appear only once the engine writes them.
 - **Job matching:** `POST /api/v1/job-matches/` queues a match the same way.
 - **GitHub analysis:** disabled by `FEATURE_GITHUB_ANALYSIS = False`. Creating one returns `permission_denied`. Enabling it needs legal sign-off on the consent text (`GITHUB_CONSENT_VERSION`).
+- **Guest analysis:** `POST /api/v1/guest/analyses/` accepts resume text without an account. It is limited per browser and per address per day, and the text is deleted after 24 hours. Results stay `queued` until the analysis engine exists.
 - **Billing:** `subscriptions` and `payments` are read-only in the API. Plan limits are recorded (`UsageRecord`) but not enforced yet.
 
 ## Endpoints
@@ -85,13 +90,28 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | GET | `/api/v1/analyses/` | `api_v1_analyses_list` | `ordering`, `page`, `page_size`, `resume_version`, `search`, `status`, `target_job` | 200 |
 | POST | `/api/v1/analyses/` | `api_v1_analyses_create` | — | 201 |
 | GET | `/api/v1/analyses/{id}/` | `api_v1_analyses_retrieve` | — | 200 |
+| DELETE | `/api/v1/auth/account/` | `api_v1_auth_account_destroy` | — | 204 |
+| GET | `/api/v1/auth/admin/users/` | `api_v1_auth_admin_users_list` | `page`, `page_size` | 200 |
+| PATCH | `/api/v1/auth/admin/users/{id}/role/` | `api_v1_auth_admin_users_role_partial_update` | — | 200 |
 | GET | `/api/v1/auth/csrf/` | `api_v1_auth_csrf_retrieve` | — | 200 |
+| GET | `/api/v1/auth/data-export/` | `api_v1_auth_data_export_retrieve` | — | 200 |
+| GET | `/api/v1/auth/google/` | `api_v1_auth_google_retrieve` | — | 302, 503 |
+| GET | `/api/v1/auth/google/callback/` | `api_v1_auth_google_callback_retrieve` | — | 302, 503 |
 | POST | `/api/v1/auth/login/` | `api_v1_auth_login_create` | — | 200 |
 | POST | `/api/v1/auth/logout/` | `api_v1_auth_logout_create` | — | 204 |
 | GET | `/api/v1/auth/me/` | `api_v1_auth_me_retrieve` | — | 200 |
 | PUT | `/api/v1/auth/me/` | `api_v1_auth_me_update` | — | 200 |
 | PATCH | `/api/v1/auth/me/` | `api_v1_auth_me_partial_update` | — | 200 |
+| POST | `/api/v1/auth/password-reset-confirm/` | `api_v1_auth_password_reset_confirm_create` | — | 200 |
+| POST | `/api/v1/auth/password-reset/` | `api_v1_auth_password_reset_create` | — | 202 |
+| POST | `/api/v1/auth/password/change/` | `api_v1_auth_password_change_create` | — | 204 |
+| GET | `/api/v1/auth/profile/` | `api_v1_auth_profile_retrieve` | — | 200 |
+| PUT | `/api/v1/auth/profile/` | `api_v1_auth_profile_update` | — | 200 |
+| PATCH | `/api/v1/auth/profile/` | `api_v1_auth_profile_partial_update` | — | 200 |
+| POST | `/api/v1/auth/refresh/` | `api_v1_auth_refresh_create` | — | 200 |
 | POST | `/api/v1/auth/register/` | `api_v1_auth_register_create` | — | 201 |
+| POST | `/api/v1/auth/verify-email/` | `api_v1_auth_verify_email_create` | — | 200 |
+| POST | `/api/v1/auth/verify-email/resend/` | `api_v1_auth_verify_email_resend_create` | — | 202 |
 | GET | `/api/v1/blog/categories/` | `api_v1_blog_categories_list` | `ordering`, `page`, `page_size`, `search` | 200 |
 | GET | `/api/v1/blog/categories/{slug}/` | `api_v1_blog_categories_retrieve` | — | 200 |
 | GET | `/api/v1/blog/posts/` | `api_v1_blog_posts_list` | `category__slug`, `ordering`, `page`, `page_size`, `search`, `tags__slug` | 200 |
@@ -134,6 +154,8 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | GET | `/api/v1/github-analyses/` | `api_v1_github_analyses_list` | `ordering`, `page`, `page_size`, `search`, `status` | 200 |
 | POST | `/api/v1/github-analyses/` | `api_v1_github_analyses_create` | — | 201 |
 | GET | `/api/v1/github-analyses/{id}/` | `api_v1_github_analyses_retrieve` | — | 200 |
+| POST | `/api/v1/guest/analyses/` | `api_v1_guest_analyses_create` | — | 201 |
+| GET | `/api/v1/guest/analyses/{id}/` | `api_v1_guest_analyses_retrieve` | — | 200 |
 | GET | `/api/v1/health/live/` | `api_v1_health_live_retrieve` | — | 200 |
 | GET | `/api/v1/health/ready/` | `api_v1_health_ready_retrieve` | — | 200, 503 |
 | GET | `/api/v1/interview-answers/` | `api_v1_interview_answers_list` | `ordering`, `page`, `page_size`, `question`, `search` | 200 |

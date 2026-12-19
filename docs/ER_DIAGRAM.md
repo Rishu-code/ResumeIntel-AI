@@ -70,6 +70,10 @@ erDiagram
         uuid analysis_id FK
         string status
     }
+    GuestAnalysis {
+        uuid id PK
+        string status
+    }
     JobDescription {
         uuid id PK
         uuid owner_id FK

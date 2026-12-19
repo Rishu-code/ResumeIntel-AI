@@ -55,6 +55,7 @@ def test_production_accepts_strong_configuration(monkeypatch: pytest.MonkeyPatch
     monkeypatch.setenv("DJANGO_ENV", "production")
     monkeypatch.setenv("DJANGO_SECRET_KEY", "x" * 60)
     monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "api.example.com")
+    monkeypatch.setenv("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
     settings = EnvSettings(_env_file=None)
     assert settings.allowed_hosts == ["api.example.com"]
 

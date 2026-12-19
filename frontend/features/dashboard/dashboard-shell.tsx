@@ -2,7 +2,7 @@
 
 import { Bell, Menu, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,8 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Badge } from "@/components/ui/feedback-primitives";
 import { cn } from "@/lib/utils";
 import { site } from "@/lib/site";
+import { authApi } from "@/services/auth-api";
+import type { Account } from "@/types/auth";
 
 import { dashboardNav } from "./dashboard-nav";
 
@@ -96,10 +98,29 @@ function NotificationsButton() {
   );
 }
 
-function ProfileMenu() {
+function initialsFor(account: Account): string {
+  const source = account.display_name || account.email;
+  const parts = source.split(/[\s@._-]+/).filter(Boolean);
+  return (parts[0]?.[0] ?? "?").concat(parts[1]?.[0] ?? "").toUpperCase();
+}
+
+function ProfileMenu({ account }: { account: Account }) {
   const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
+  const router = useRouter();
+
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await authApi.logout();
+    } finally {
+      // Leave the dashboard even if the request failed: the session cookie is then unusable anyway.
+      router.replace("/login");
+      router.refresh();
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -131,9 +152,11 @@ function ProfileMenu() {
           aria-hidden="true"
           className="from-primary to-secondary flex size-8 items-center justify-center rounded-full bg-gradient-to-br text-xs font-bold text-white"
         >
-          DU
+          {initialsFor(account)}
         </span>
-        <span className="hidden text-sm font-medium sm:inline">Demo user</span>
+        <span className="hidden text-sm font-medium sm:inline">
+          {account.display_name || account.email}
+        </span>
       </button>
       <div
         id={menuId}
@@ -142,26 +165,33 @@ function ProfileMenu() {
         aria-label="Profile"
         className="border-border bg-card absolute right-0 z-40 mt-2 w-56 rounded-xl border p-1 shadow-lg"
       >
-        <p className="text-muted-foreground px-3 py-2 text-xs">
-          Demo profile. No account is connected.
+        <p className="text-muted-foreground truncate px-3 py-2 text-xs" title={account.email}>
+          {account.email}
         </p>
-        {["Profile", "Account settings", "Sign out"].map((label) => (
-          <span
-            key={label}
-            role="menuitem"
-            aria-disabled="true"
-            className="text-muted-foreground block rounded-lg px-3 py-2 text-sm"
-          >
-            {label} <span className="text-xs">(planned)</span>
-          </span>
-        ))}
+        <Link
+          href="/dashboard/account"
+          role="menuitem"
+          onClick={() => setOpen(false)}
+          className="text-foreground hover:bg-muted block rounded-lg px-3 py-2 text-sm"
+        >
+          Account settings
+        </Link>
+        <button
+          type="button"
+          role="menuitem"
+          onClick={signOut}
+          disabled={signingOut}
+          className="text-foreground hover:bg-muted block w-full rounded-lg px-3 py-2 text-left text-sm disabled:opacity-60"
+        >
+          {signingOut ? "Signing out…" : "Sign out"}
+        </button>
       </div>
     </div>
   );
 }
 
 /** Responsive dashboard frame: fixed sidebar on large screens, a dialog-style drawer below. */
-export function DashboardShell({ children }: { children: ReactNode }) {
+export function DashboardShell({ children, account }: { children: ReactNode; account: Account }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
 
@@ -261,7 +291,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-1">
             <ThemeToggle />
             <NotificationsButton />
-            <ProfileMenu />
+            <ProfileMenu account={account} />
           </div>
         </header>
         <main id="main-content" tabIndex={-1} className="flex-1 p-4 outline-none sm:p-6 lg:p-8">

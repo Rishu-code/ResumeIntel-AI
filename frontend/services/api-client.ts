@@ -7,10 +7,31 @@ export interface RequestOptions extends Omit<RequestInit, "body"> {
   requestId?: string;
 }
 
+const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+export const CSRF_COOKIE = "csrftoken";
+export const CSRF_HEADER = "X-CSRFToken";
+
 /** Base URL for the versioned API, e.g. http://localhost:8000/api/v1 */
 export function apiBaseUrl(): string {
   const root = env.NEXT_PUBLIC_API_BASE_URL.replace(/\/+$/, "");
   return `${root}/api/${env.NEXT_PUBLIC_API_VERSION}`;
+}
+
+/** Reads one cookie from `document.cookie`. Returns null on the server or when absent. */
+export function readCookie(
+  name: string,
+  source: string | undefined = currentCookieString(),
+): string | null {
+  if (!source) return null;
+  for (const part of source.split(";")) {
+    const [key, ...rest] = part.trim().split("=");
+    if (key === name) return decodeURIComponent(rest.join("="));
+  }
+  return null;
+}
+
+function currentCookieString(): string | undefined {
+  return typeof document === "undefined" ? undefined : document.cookie;
 }
 
 function isApiErrorBody(value: unknown): value is ApiErrorBody {
@@ -23,20 +44,41 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
 }
 
 /**
- * Thin fetch wrapper: adds the version prefix, JSON handling, a request id
- * header for tracing, and converts error envelopes into ApiError.
+ * Makes sure the browser holds a CSRF token before an unsafe request. The token is read from the
+ * csrftoken cookie that GET /auth/csrf/ sets. Login rotates it, so it is read again each time.
+ */
+async function csrfToken(): Promise<string | null> {
+  const existing = readCookie(CSRF_COOKIE);
+  if (existing) return existing;
+  await fetch(`${apiBaseUrl()}/auth/csrf/`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  return readCookie(CSRF_COOKIE);
+}
+
+/**
+ * Thin fetch wrapper: adds the version prefix, JSON handling, a request id header, the CSRF
+ * header for unsafe methods, and converts error envelopes into ApiError.
+ * Cookies (session and CSRF) travel with every request via `credentials: "include"`.
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, requestId, headers, ...init } = options;
+  const { body, requestId, headers, method, ...init } = options;
+  const verb = (method ?? "GET").toUpperCase();
   const finalHeaders = new Headers(headers);
   finalHeaders.set("Accept", "application/json");
   finalHeaders.set("X-Request-ID", requestId ?? crypto.randomUUID());
   if (body !== undefined) {
     finalHeaders.set("Content-Type", "application/json");
   }
+  if (UNSAFE_METHODS.has(verb) && typeof window !== "undefined") {
+    const token = await csrfToken();
+    if (token) finalHeaders.set(CSRF_HEADER, token);
+  }
 
   const response = await fetch(`${apiBaseUrl()}${path}`, {
     ...init,
+    method: verb,
     headers: finalHeaders,
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: "include",

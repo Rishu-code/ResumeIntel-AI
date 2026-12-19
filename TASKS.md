@@ -126,10 +126,47 @@ Known gaps and deferred:
 - [ ] Resume file upload and parsing (resume versions take text sections)
 - [ ] Billing integration, plan-limit enforcement (usage is recorded, not enforced)
 - [ ] GitHub analysis: needs legal sign-off on the consent text before the flag is turned on
-- [ ] Email verification, password reset, CSRF on register (register relies on the session only)
+- [x] Email verification, password reset, CSRF on register (done in Phase 5)
 - [ ] OpenAPI enum-name warnings: `status` and `kind` choice sets collide; add `ENUM_NAME_OVERRIDES` entries
 - [ ] Admin changelist test for private-content exclusion is not written yet
 - [ ] Not committed or pushed: backend work is in the working tree only
+
+## Phase 5 — Authentication and authorization (completed 2026-12-19, development mode for email and Google)
+
+Evidence (run from `backend/`):
+- `DJANGO_ENV=test uv run pytest -q`: 132 passed (includes `tests/test_auth_flows.py`: registration, verification with expiry, tampered and changed-email tokens, login refusal for unverified accounts, lockout, logout, refresh rotation, absolute session expiry, password change revoking other sessions, reset request and confirm, profile, account deletion, data export, cross-user 404, anonymous 403, admin and super admin roles, plan read from subscription, CSRF refusal and acceptance, Google not-configured and bad state, guest analysis quotas and expiry purge)
+- `uv run ruff check .`: clean
+- `manage.py spectacular --validate`: 0 errors, 3 warnings (the `status` and `kind` enum collisions listed above). The session authenticator is registered for OpenAPI through `SessionAuthenticationScheme`
+- Dev server smoke test: csrf 200; register 201 (`email_verified` false, plan free); verify 200; login 200; profile 200; logout 204; profile after logout 403; wrong password 403 `authentication_failed`; unknown email gives the same message; anonymous resumes 403; guest analysis 201 with `guest_token` cookie
+- Frontend (from earlier in Phase 5): `npm run typecheck`, `npm run lint`, `npm run format:check` clean; `npx vitest run` 32 tests passed; `npm run build` compiled. `/dashboard` without a session cookie redirects to `/login?next=%2Fdashboard`; `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` return 200
+- Not verified: no browser end-to-end run of the forms; no real Google OAuth round trip
+
+Roles and entitlements:
+- Guest (anonymous), Free, Pro, Premium: plan comes from an active `Subscription` (`apps/accounts/entitlements.py`); no subscription means Free
+- Administrator and Super Administrator: `User.admin_role`, separate from plan. Super admins can change roles; nobody can change their own role (`self_role_change_forbidden`)
+- Django admin: `admin_role` and `email_verified_at` are read-only, so staff cannot promote themselves there
+
+Implemented:
+- [x] Register (201, no session until verified), email verification (48h expiry, idempotent, invalidated by an email change), resend verification
+- [x] Login with CSRF, generic failure message, per-email lockout after 5 failures for 15 minutes (`login_locked`), DRF auth scope throttle
+- [x] Session auth: HttpOnly `sessionid`, 3-day idle timeout (sliding), 30-day absolute limit from login
+- [x] Logout, refresh (rotates the session key and CSRF token, does not extend the absolute limit)
+- [x] Password reset request (same 202 for known and unknown emails) and confirm (1h expiry); password change revokes other sessions
+- [x] Profile GET and PATCH (`/auth/profile/`, alias `/auth/me/`), account deletion with password and confirmation, data export (owner-scoped, no password or session data; throttled 5/hour)
+- [x] Google sign-in: state in a signed HttpOnly cookie (10 min), requires Google's `email_verified`; unconfigured returns 503 `provider_not_configured`
+- [x] Guest resume analysis: text kept 24h, 3 per guest token per day, 20 per IP hash per day, purged by `purge_expired_data`; the guest only sees their own record
+- [x] Frontend: login, register, forgot password, reset password, verify email, Google button, protected `/dashboard/*` (proxy check plus server-side profile fetch), account settings (profile, password, export, delete), sign out
+
+Known gaps and deferred:
+- [ ] Google OAuth needs `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and a redirect URI registered in Google Cloud (`GOOGLE_REDIRECT_URI`, default `http://localhost:8000/api/v1/auth/google/callback/`). Tests mock the token exchange
+- [ ] Email is the console backend in development (links are printed to the log). Production needs SMTP (`EMAIL_*`); the settings validator rejects the console backend in production
+- [ ] Register reveals whether an email is already registered (validation message). Accepted trade-off for a clear signup error; revisit with rate limits or a "check your email" response
+- [ ] Guest quota is best-effort under high concurrency (not a locked counter)
+- [ ] The `csrftoken` cookie is readable by JavaScript by design (double-submit header). The frontend and API must share a site: localhost in development; production must serve both behind one domain
+- [ ] Guest analysis produces no results yet (no analysis engine); the resume analyzer page is not connected to it
+- [ ] Admin role management is API only (`/auth/admin/users/`, `/auth/admin/users/<id>/role/`), no UI
+- [ ] No browser end-to-end test of the auth forms yet
+- [ ] Not committed or pushed: Phase 5 is in the working tree only
 
 ## Phase 0 — Planning and validation
 

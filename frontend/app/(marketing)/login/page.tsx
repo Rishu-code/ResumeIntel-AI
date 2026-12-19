@@ -11,16 +11,20 @@ export const metadata: Metadata = buildMetadata({
   noIndex: true,
 });
 
-export default function LoginPage() {
+type SearchParams = Promise<{ next?: string | string[]; error?: string | string[] }>;
+
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
   return (
     <PageContainer>
       <div className="mx-auto max-w-md">
-        <PageHeader
-          title="Log in"
-          lead="Accounts are not connected yet. This form only checks what you type."
-        />
+        <PageHeader title="Log in" lead="Use the email and password you registered with." />
         <div className="mt-8">
-          <LoginForm />
+          <LoginForm nextPath={first(params.next)} initialError={first(params.error)} />
         </div>
       </div>
     </PageContainer>
