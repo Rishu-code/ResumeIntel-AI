@@ -1,0 +1,125 @@
+# Development stack.
+#
+#   docker compose up --build
+#
+# Services:
+#   db        PostgreSQL 17 with pgvector            localhost:5433 (host port, see POSTGRES_HOST_PORT)
+#   redis     Redis 7                                 localhost:6379
+#   backend   Django (runserver, auto-reload)         http://localhost:8000
+#   worker    Celery worker (same code as backend)
+#   frontend  Next.js dev server                      http://localhost:3000
+#
+# Production-like stack with Nginx: docker-compose.prod.yml
+
+name: resumeintel
+
+x-backend-env: &backend-env
+  DJANGO_ENV: development
+  DJANGO_DEBUG: "true"
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+  CORS_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  REDIS_URL: redis://redis:6379/0
+  API_DOCS_ENABLED: "true"
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-resumeintel}
+      POSTGRES_USER: ${POSTGRES_USER:-resumeintel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-resumeintel}
+    ports:
+      # Host port 5433 avoids clashing with a PostgreSQL already installed on the host (5432).
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+      target: dev
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *backend-env
+      DJANGO_SETTINGS_MODULE: config.settings.development
+    command: >
+      sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app/backend
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+      target: dev
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *backend-env
+      DJANGO_SETTINGS_MODULE: config.settings.development
+    command: ["celery", "-A", "config", "worker", "--loglevel=info", "--concurrency=2"]
+    volumes:
+      - ./backend:/app/backend
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/frontend.Dockerfile
+      target: dev
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+      NEXT_PUBLIC_APP_NAME: ResumeIntel AI
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  redisdata:
+  frontend_node_modules:

@@ -1,0 +1,214 @@
+# ResumeIntel AI — Tasks
+
+Status: Planning. No application code yet.
+Updated: 2026-12-19.
+Owner IDs are roles, not people, until the team is set up.
+Docs: [PRODUCT_REQUIREMENTS](docs/PRODUCT_REQUIREMENTS.md) · [COMPETITOR_ANALYSIS](docs/COMPETITOR_ANALYSIS.md) · [PROJECT_PLAN](docs/PROJECT_PLAN.md) · [USER_JOURNEYS](docs/USER_JOURNEYS.md) · [FEATURE_REQUIREMENTS](docs/FEATURE_REQUIREMENTS.md) · [SEO_STRATEGY](docs/SEO_STRATEGY.md) · [RISK_ANALYSIS](docs/RISK_ANALYSIS.md)
+
+Status key: `[x]` done · `[~]` partly done · `[ ]` not started · `[!]` blocked
+
+## Foundation — monorepo and runtime skeleton (completed 2026-12-19)
+
+Verified locally on Windows 11 with Docker Desktop, PowerShell, Python 3.12 (uv) and Node 24. Evidence is listed next to each item.
+
+### Repository and tooling
+- [x] Monorepo layout as specified (frontend/, backend/, infrastructure/, docs/, scripts/, .github/workflows/, compose files, .env.example, .gitignore, README.md, TASKS.md)
+- [x] Frontend lock file (`frontend/package-lock.json`) and backend lock file (`backend/uv.lock`, Python 3.12)
+- [x] Linting and formatting: ESLint 10 (flat config, Next.js rules), Prettier with Tailwind class sorting, Ruff lint and format
+- [x] CI workflow: backend job with PostgreSQL and Redis services, frontend job, Docker image build job
+
+### Frontend
+- [x] Next.js 16.5 App Router, TypeScript, Tailwind CSS 4, shadcn/ui-style primitives, Lucide, TanStack Query, Zustand, React Hook Form, Zod, Recharts installed
+- [x] Zod-validated public environment (`frontend/lib/env.ts`)
+- [x] Typed API client with versioned base URL, request-ID header, error envelope mapping (`services/api-client.ts`)
+- [x] Health feature: TanStack Query polling and status card (`features/system-status/`)
+- [x] Error and not-found pages, security headers
+- [x] Evidence: `tsc --noEmit`, `eslint .`, `prettier --check`, `vitest` (7 tests), `next build` pass; browser check at http://localhost:3000 shows Running / Ready, PostgreSQL and Redis ok
+- [ ] React Hook Form, Zod forms, Recharts charts: installed only, first used in Phase 1 features
+
+### Backend
+- [x] Django 5.2 LTS, DRF, drf-spectacular, django-cors-headers, psycopg 3, pgvector, Redis, Celery 5.5, pydantic-settings, WhiteNoise, gunicorn
+- [x] Settings split: base, development, test, production (`backend/config/settings/`)
+- [x] Environment validation at start-up, with production safety rules (`backend/config/env.py`)
+- [x] PostgreSQL connection with health checks; Redis cache and broker
+- [x] Celery app with reliability settings; `core.tasks.ping` verified through Redis (non-eager)
+- [x] CORS: frontend origins, credentials, `X-Request-ID` allowed and exposed
+- [x] Logging: request-ID filter on every record, console handler
+- [x] API versioning: `/api/<version>/`, `v1` only, unknown versions return error envelope
+- [x] Global error handling: `{error: {code, message, details, request_id}}`, unhandled errors return generic 500
+- [x] Health endpoints: `/healthz/`, `/api/v1/health/live/` (no dependencies), `/api/v1/health/ready/` (DB and Redis; 503 when DB is down; degraded when only Redis is down)
+- [x] Request-ID middleware (accepts valid client ID, else generates one)
+- [x] pgvector extension enabled by migration `core.0001_enable_pgvector` (verified: `vector` row in `pg_extension`)
+- [x] AI package skeleton: Gemini chat model and Sentence Transformers factories with lazy imports; LangSmith settings
+- [x] Evidence: `ruff check`, `ruff format --check`, `manage.py check`, `pytest` (29 tests) pass against live PostgreSQL 17 + pgvector and Redis 7
+
+### Docker and infrastructure
+- [x] `infrastructure/docker/backend.Dockerfile` (dev and prod targets; uv locked install; non-root prod user; health check)
+- [x] `infrastructure/docker/frontend.Dockerfile` (dev, builder, prod standalone; non-root)
+- [x] `docker-compose.yml` (db, redis, backend, worker, frontend) — validated with `docker compose config`
+- [x] `docker-compose.prod.yml` (adds Nginx; gunicorn; standalone frontend) — started, all services healthy, verified through Nginx
+- [x] `infrastructure/nginx/nginx.conf` (path routing, proxy headers, request-ID passthrough, security headers)
+- [x] Production images built: backend and frontend
+
+### Scripts and documentation
+- [x] `scripts/verify.ps1` — six checks; passes on dev stack (6/6) and production stack via Nginx (5/5, CORS skipped where same-origin)
+- [x] `docs/ARCHITECTURE.md` with Mermaid diagrams (system context, settings flow, request sequence, frontend data flow, deployment topology)
+- [x] `README.md` with Windows PowerShell and Docker instructions and troubleshooting
+
+### Issues found and fixed during verification
+- [x] Host PostgreSQL 17 service already listening on 5432 shadowed the Docker database. Compose now publishes the database on **5433**; `.env.example` and README updated. The host service was left running.
+- [x] Missing `X-Request-ID` in CORS allowed headers (found by test). Fixed in settings.
+- [x] Production worker refused to start because `API_DOCS_ENABLED=true` reached it. The validator worked as designed; the compose worker now sets `API_DOCS_ENABLED=false`.
+- [x] Windows PowerShell 5.1 error handling in `verify.ps1` (exception type and consumed error stream). Fixed.
+- [x] ESLint FlatCompat bridge incompatible with eslint-config-next 16; switched to native flat configs.
+
+### Deferred (not part of the foundation, by design)
+- [ ] AI extra (`uv sync --extra ai`, sentence-transformers pulls PyTorch) not installed or exercised; factories tested only for configuration errors
+- [ ] Authentication, domain models, resume features — Phase 1
+- [ ] Container-level Celery worker check in a Linux container beyond the production stack ping
+- [ ] Load, security and accessibility testing — Phase 1 hardening
+
+## Phase 0 — Planning and validation
+
+### Documentation
+- [x] Draft PRODUCT_REQUIREMENTS.md
+- [x] Draft COMPETITOR_ANALYSIS.md (9 of 10 pages read)
+- [x] Draft PROJECT_PLAN.md
+- [x] Draft USER_JOURNEYS.md
+- [x] Draft FEATURE_REQUIREMENTS.md
+- [x] Draft SEO_STRATEGY.md
+- [x] Draft RISK_ANALYSIS.md
+- [x] Create TASKS.md
+- [ ] Product owner review and sign-off of all docs
+- [ ] Convert [A] assumptions to tested statements or remove them
+
+### Competitor verification
+- [!] Read LiveCareer (`livecareer.com/resume/check`) — two fetch timeouts on 2026-12-19. Retry later; do not fill from memory.
+- [x] Read 9 other competitor pages (unauthenticated, text and structure only)
+- [ ] Logged-in test: Resume Worded, Toptal, Resume.io, Rezi, Novoresume — confirm what is gated
+- [ ] Record prices from each pricing page (Rezi Pro $29/mo is reported, not yet confirmed)
+- [ ] Mobile and screenshot review of each checker
+- [ ] Dated market search for each differentiator (see COMPETITOR_ANALYSIS §7)
+- [ ] Resolve Resume.io upload-limit conflict (2 MB vs 10 MB on one page)
+
+### SEO research
+- [ ] Keyword research for the families in SEO_STRATEGY §3 (volume, difficulty, intent)
+- [ ] SERP review of top ten results for head term and pilot roles
+- [ ] Choose two pilot roles (current proposal: software engineer, data analyst)
+- [ ] Decide whether role pages give a first score without sign-up (FR-701/FR-702)
+
+### User research
+- [ ] Research plan written (goals, screener, script)
+- [ ] Recruit 8–10 participants per priority persona (P1–P4)
+- [ ] Run interviews and usability sessions for J1 and J2 first
+- [ ] Record evidence for each change to USER_JOURNEYS
+
+### Technical decisions
+- [ ] Gemini model tier and cost per analysis
+- [ ] LangGraph inside Celery workers (proposal: yes)
+- [ ] Upload storage: object storage vs database
+- [ ] Embedding model and vector dimension for pgvector
+- [ ] Auth: Django session vs JWT (proposal: session)
+- [ ] Hosting: single VPS with Docker Compose vs managed cloud; cost estimate
+- [ ] Choose evaluation harness approach
+
+### Evaluation sets (labelled, two labellers)
+- [ ] Parsing set: 50 resumes across mixed templates
+- [ ] Bullet impact set: 200 bullets
+- [ ] Claim evidence set: 200 claims
+- [ ] Resume–job match set: 30 pairs
+- [ ] Rewrite safety set: 100 bullets
+
+### Risk and legal
+- [ ] Threat model (R-01)
+- [ ] Privacy notice and data processing agreement with Gemini provider (R-02)
+- [ ] Legal review: GitHub consistency feature (R-12) — gate for Phase 3
+- [ ] Legal review: comparison pages and trademark use (R-18)
+- [ ] Review of disclaimers and "ATS" wording (R-04, R-05)
+- [ ] Decide launch markets (drives privacy requirements)
+
+### Business
+- [ ] Decide free-tier limits and pricing model (PROJECT_PLAN §8)
+- [ ] Budget and team plan (R-21)
+
+### Phase 0 exit gate
+- [ ] All Phase 0 items above closed, or time-boxed with an owner and date
+- [ ] MVP scope frozen (FEATURE_REQUIREMENTS §11, phase P1)
+
+## Phase 1 — MVP
+
+### Foundations (M1.1)
+- [ ] Repository layout (frontend, backend, ai, infra, docs)
+- [ ] Docker Compose: PostgreSQL with pgvector, Redis, Django, Celery, Next.js
+- [ ] CI: lint, unit tests, type checks
+- [ ] Auth: sign-up, login, password reset (FR-101)
+- [ ] Consent notice and record (FR-102)
+
+### Ingestion (M1.2)
+- [ ] Upload PDF and DOCX with validation (FR-201)
+- [ ] Paste text input (FR-202)
+- [ ] Parsing and section extraction (FR-203)
+- [ ] Account data export and deletion (FR-103)
+
+### Analysis (M1.3)
+- [ ] ATS checks with evidence spans (FR-301)
+- [ ] Resume score and category breakdown; versioned formula (FR-302)
+- [ ] Determinism tests for rule-based checks
+- [ ] Impact analysis (FR-303) and readability checks (FR-304)
+- [ ] LangGraph single pipeline with logging rules (FR-801)
+
+### Matching (M1.4)
+- [ ] Job description ingest (FR-401)
+- [ ] Resume–job match score (FR-402)
+- [ ] Keyword gap view (FR-403)
+
+### Rewrites and history (M1.5)
+- [ ] Rewrite suggestions with fabrication checks (FR-501)
+- [ ] Accept/reject and version creation (FR-502)
+- [ ] Version history and score trend (FR-601)
+- [ ] Export to DOCX and text (FR-503)
+- [ ] AI usage limits and cost tracking (FR-803)
+
+### Public pages (M1.6)
+- [ ] Main checker page, server-rendered (FR-701)
+- [ ] Two role checker pilot pages
+- [ ] Anonymous first score with deletion after 24 h (FR-702)
+- [ ] Sitemap, robots, canonical, structured data
+- [ ] Lighthouse SEO ≥ 95 on pilot pages
+
+### Hardening (M1.7)
+- [ ] Security review and dependency scan
+- [ ] Load test: 50 concurrent analyses
+- [ ] Accessibility pass (WCAG 2.1 AA)
+- [ ] Privacy test: no resume text in logs
+- [ ] End-to-end tests for journeys J1–J5
+
+### Beta (M1.8)
+- [ ] Private beta with 50–100 users
+- [ ] Beta exit metrics reviewed (success metrics in PRODUCT_REQUIREMENTS §13)
+
+## Phase 2 — Advanced analysis
+- [ ] Resume Digital Twin (FR-901)
+- [ ] Resume Evidence Checker (FR-902)
+- [ ] Interactive Resume Heatmap (FR-903)
+- [ ] Multi-agent orchestration (FR-906)
+- [ ] RAG knowledge base with pgvector (FR-802) and source licensing check
+- [ ] Scanned-PDF handling (FR-204), if Phase 1 data shows demand
+- [ ] Scale role pages to roles that met the Phase 1 threshold
+
+## Phase 3 — Career intelligence
+- [ ] Personalized career roadmaps (FR-904) with link checking
+- [ ] Career Improvement Loop (FR-602)
+- [ ] GitHub consistency analysis (FR-905) — only after legal sign-off and consent design
+
+## Phase 4 — Coach and scale (not scheduled)
+- [ ] Requirements for coach and batch tools (J8)
+- [ ] Multi-language decision
+- [ ] Partnership channel decision
+
+## Cross-cutting (every phase)
+- [ ] Update docs when a decision changes; note date and reason
+- [ ] Re-run evaluation sets on every prompt or model change
+- [ ] Track cost per analysis
+- [ ] Check no resume text in logs or analytics
+- [ ] Re-check competitor pages every quarter (dated)

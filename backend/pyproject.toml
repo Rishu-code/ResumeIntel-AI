@@ -1,0 +1,67 @@
+[project]
+name = "resumeintel-backend"
+version = "0.1.0"
+description = "ResumeIntel AI backend: Django REST API, Celery workers and AI services."
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "django>=5.2,<5.3",
+    "djangorestframework>=3.16,<3.19",
+    "drf-spectacular>=0.28,<1",
+    "django-cors-headers>=4.7,<5",
+    "psycopg[binary]>=3.2,<4",
+    "pgvector>=0.4,<1",
+    "redis>=5.2,<8",
+    "celery[redis]>=5.5,<6",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.7,<3",
+    "whitenoise>=6.8,<7",
+    "gunicorn>=23,<24",
+]
+
+[project.optional-dependencies]
+# AI stack is optional at runtime: the API starts without it, AI features import it lazily.
+ai = [
+    "langchain-core>=0.3,<2",
+    "langchain-google-genai>=2.1,<5",
+    "langgraph>=0.2,<2",
+    "langsmith>=0.1,<1",
+    "sentence-transformers>=3.3,<7",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<9",
+    "pytest-django>=4.9,<5",
+    "ruff>=0.8,<1",
+    "django-stubs>=5.1,<6",
+]
+
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "T20", "RUF"]
+ignore = [
+    "S101",   # assert is used in tests
+    "RUF012", # Django class attributes
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S603", "S607"]
+"config/settings/**" = ["S105"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.uv]
+# Application, not a library: dependencies are installed, the project itself is not packaged.
+package = false
