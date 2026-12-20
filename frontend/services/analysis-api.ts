@@ -1,8 +1,10 @@
 import { apiBaseUrl, apiRequest } from "@/services/api-client";
 import type {
   Analysis,
+  CompareResponse,
   DashboardAnalytics,
   DashboardOverview,
+  HeatmapResponse,
   IssueSeverity,
   ResumeReport,
 } from "@/types/analysis";
@@ -33,6 +35,19 @@ export const analysisApi = {
 
   createReport: (resumeId: string) =>
     apiRequest<ResumeReport>(`/resumes/${resumeId}/reports/`, { method: "POST", body: {} }),
+
+  heatmap: (resumeId: string, versionId?: string) =>
+    apiRequest<HeatmapResponse>(
+      `/resumes/${resumeId}/heatmap/${versionId ? `?version=${encodeURIComponent(versionId)}` : ""}`,
+    ),
+
+  compare: (resumeId: string, from?: string, to?: string) => {
+    const query = new URLSearchParams();
+    if (from) query.set("from", from);
+    if (to) query.set("to", to);
+    const suffix = query.toString() ? `?${query.toString()}` : "";
+    return apiRequest<CompareResponse>(`/resumes/${resumeId}/compare/${suffix}`);
+  },
 
   overview: () => apiRequest<DashboardOverview>("/dashboard/overview/"),
 

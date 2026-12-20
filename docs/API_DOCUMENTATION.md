@@ -216,6 +216,8 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | DELETE | `/api/v1/resumes/{id}/` | `api_v1_resumes_destroy` | — | 204 |
 | GET | `/api/v1/resumes/{id}/analysis/` | `api_v1_resumes_analysis_retrieve` | — | 200 |
 | POST | `/api/v1/resumes/{id}/analyze/` | `api_v1_resumes_analyze_create` | — | 200 |
+| GET | `/api/v1/resumes/{id}/compare/` | `api_v1_resumes_compare_retrieve` | — | 200 |
+| GET | `/api/v1/resumes/{id}/heatmap/` | `api_v1_resumes_heatmap_retrieve` | — | 200 |
 | GET | `/api/v1/resumes/{id}/issues/` | `api_v1_resumes_issues_list` | `page`, `page_size` | 200 |
 | POST | `/api/v1/resumes/{id}/parse/` | `api_v1_resumes_parse_create` | — | 202 |
 | GET | `/api/v1/resumes/{id}/preview/` | `api_v1_resumes_preview_retrieve` | `version` | 200 |

@@ -111,3 +111,53 @@ export interface DashboardAnalytics {
   category_averages: Record<string, number>;
   severity_distribution: Record<"critical" | "high" | "medium" | "low", number>;
 }
+
+export type HeatmapStatus =
+  "high_priority" | "needs_improvement" | "optimization" | "strong" | "neutral";
+
+export interface HeatmapLine {
+  line: number;
+  text: string;
+  status: HeatmapStatus;
+  issue_ids: string[];
+}
+
+export interface HeatmapIssueDetail {
+  severity: IssueSeverity;
+  category: string;
+  message: string;
+  explanation: string;
+  suggestion: string;
+  source_text: string;
+  score_impact: string;
+}
+
+export interface HeatmapResponse {
+  version_id: string;
+  analysis_id: string | null;
+  analysis_required: boolean;
+  lines: HeatmapLine[];
+  counts: Record<HeatmapStatus, number>;
+  legend: Record<HeatmapStatus, string>;
+  issues: Record<string, HeatmapIssueDetail>;
+  coordinates_available: boolean;
+}
+
+export type CompareOperation = {
+  type: "unchanged" | "added" | "removed" | "modified";
+  before: string[];
+  after: string[];
+};
+
+export interface CompareResponse {
+  from_version: string;
+  to_version: string;
+  from_number: number;
+  to_number: number;
+  operations: CompareOperation[];
+  counts: Record<"added" | "removed" | "modified" | "unchanged", number>;
+  scores: {
+    from: { analysis_id: string; overall: number; confidence: number } | null;
+    to: { analysis_id: string; overall: number; confidence: number } | null;
+  };
+}

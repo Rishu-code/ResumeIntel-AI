@@ -12,6 +12,7 @@ from rest_framework.routers import DefaultRouter
 from apps.accounts.urls import urlpatterns as account_urls
 from apps.analysis.dashboard_views import DashboardAnalyticsView, DashboardOverviewView
 from apps.analysis.guest_views import GuestAnalysisDetailView, GuestAnalysisView
+from apps.analysis.heatmap_views import ResumeCompareView, ResumeHeatmapView
 from apps.analysis.report_views import ReportDownloadView, ResumeReportsView
 from apps.analysis.resume_views import (
     ResumeAnalysisView,
@@ -98,6 +99,8 @@ urlpatterns = [
     path("career/profile/", CareerProfileView.as_view(), name="career-profile"),
     path("resumes/<uuid:pk>/analyze/", ResumeAnalyzeView.as_view(), name="resume-analyze"),
     path("resumes/<uuid:pk>/reports/", ResumeReportsView.as_view(), name="resume-reports"),
+    path("resumes/<uuid:pk>/heatmap/", ResumeHeatmapView.as_view(), name="resume-heatmap"),
+    path("resumes/<uuid:pk>/compare/", ResumeCompareView.as_view(), name="resume-compare"),
     path("reports/<uuid:pk>/download/", ReportDownloadView.as_view(), name="report-download"),
     path("dashboard/overview/", DashboardOverviewView.as_view(), name="dashboard-overview"),
     path("dashboard/analytics/", DashboardAnalyticsView.as_view(), name="dashboard-analytics"),
