@@ -147,6 +147,25 @@ erDiagram
         string title
         string status
         uuid skill_id FK
+        uuid resource_id FK
+    }
+    LearningResource {
+        uuid id PK
+        uuid skill_id FK
+        string title
+        string provider
+        string status
+    }
+    ImprovementGoal {
+        uuid id PK
+        uuid owner_id FK
+        uuid resume_id FK
+        uuid job_id FK
+    }
+    ImprovementCycle {
+        uuid id PK
+        uuid goal_id FK
+        uuid resume_version_id FK
     }
     InterviewSession {
         uuid id PK
@@ -298,6 +317,13 @@ erDiagram
     User ||--o{ CareerRoadmap : "owner"
     CareerRoadmap ||--o{ RoadmapMilestone : "roadmap"
     Skill |o--o{ RoadmapMilestone : "skill"
+    LearningResource |o--o{ RoadmapMilestone : "resource"
+    Skill ||--o{ LearningResource : "skill"
+    User ||--o{ ImprovementGoal : "owner"
+    Resume ||--o{ ImprovementGoal : "resume"
+    JobDescription |o--o{ ImprovementGoal : "job"
+    ImprovementGoal ||--o{ ImprovementCycle : "goal"
+    ResumeVersion ||--o{ ImprovementCycle : "resume_version"
     User ||--o{ InterviewSession : "owner"
     JobDescription |o--o{ InterviewSession : "job"
     InterviewSession ||--o{ InterviewQuestion : "session"

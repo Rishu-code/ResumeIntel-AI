@@ -118,6 +118,14 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | GET | `/api/v1/blog/posts/{slug}/` | `api_v1_blog_posts_retrieve` | — | 200 |
 | GET | `/api/v1/blog/tags/` | `api_v1_blog_tags_list` | `ordering`, `page`, `page_size`, `search` | 200 |
 | GET | `/api/v1/blog/tags/{slug}/` | `api_v1_blog_tags_retrieve` | — | 200 |
+| GET | `/api/v1/career/goals/` | `api_v1_career_goals_list` | `ordering`, `page`, `page_size`, `resume`, `search` | 200 |
+| POST | `/api/v1/career/goals/` | `api_v1_career_goals_create` | — | 201 |
+| GET | `/api/v1/career/goals/{id}/` | `api_v1_career_goals_retrieve` | — | 200 |
+| PUT | `/api/v1/career/goals/{id}/` | `api_v1_career_goals_update` | — | 200 |
+| PATCH | `/api/v1/career/goals/{id}/` | `api_v1_career_goals_partial_update` | — | 200 |
+| DELETE | `/api/v1/career/goals/{id}/` | `api_v1_career_goals_destroy` | — | 204 |
+| POST | `/api/v1/career/goals/{id}/cycles/` | `api_v1_career_goals_cycles_create` | — | 201 |
+| GET | `/api/v1/career/goals/{id}/progress/` | `api_v1_career_goals_progress_retrieve` | — | 200 |
 | GET | `/api/v1/career/milestones/` | `api_v1_career_milestones_list` | `ordering`, `page`, `page_size`, `roadmap`, `search`, `status` | 200 |
 | POST | `/api/v1/career/milestones/` | `api_v1_career_milestones_create` | — | 201 |
 | GET | `/api/v1/career/milestones/{id}/` | `api_v1_career_milestones_retrieve` | — | 200 |
@@ -133,6 +141,7 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | PUT | `/api/v1/career/roadmaps/{id}/` | `api_v1_career_roadmaps_update` | — | 200 |
 | PATCH | `/api/v1/career/roadmaps/{id}/` | `api_v1_career_roadmaps_partial_update` | — | 200 |
 | DELETE | `/api/v1/career/roadmaps/{id}/` | `api_v1_career_roadmaps_destroy` | — | 204 |
+| POST | `/api/v1/career/roadmaps/{id}/generate/` | `api_v1_career_roadmaps_generate_create` | — | 200 |
 | GET | `/api/v1/chat/conversations/` | `api_v1_chat_conversations_list` | `ordering`, `page`, `page_size`, `search` | 200 |
 | POST | `/api/v1/chat/conversations/` | `api_v1_chat_conversations_create` | — | 201 |
 | GET | `/api/v1/chat/conversations/{id}/` | `api_v1_chat_conversations_retrieve` | — | 200 |

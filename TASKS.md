@@ -392,6 +392,25 @@ Still open:
 - [ ] FR-601 version trend (last 10 versions) is not built.
 - [ ] Frontend for the optimizer is not built.
 
+## Phase 13 — Career intelligence (completed 2026-12-20, backend only)
+
+- [x] Roadmap generation (FR-904): `POST /api/v1/career/roadmaps/{id}/generate/` with a job match
+      adds one milestone per missing required skill, then preferred skill. Repeat calls add nothing.
+      Each step says that the user should add the skill only if they have real experience.
+- [x] Curated learning links: `LearningResource` (https only, DB constraint) is managed in the admin.
+      A step names a resource only when its status is `verified`. Nothing is generated.
+- [x] Link check: `manage.py check_learning_links` checks each link live. 2xx and 3xx mark it
+      verified, other HTTP codes mark it broken, and network errors mark it unverified. Scheduling
+      the weekly run is not set up yet.
+- [x] Improvement loop (FR-602): `ImprovementGoal` on one resume, with optional target score and job.
+      `POST /career/goals/{id}/cycles/` records a scored snapshot of a newer version.
+      `GET /career/goals/{id}/progress/` gives a summary only after 3 cycles, with per-category
+      change, the versions compared, and a next action from the lowest category.
+- [x] Tests: `test_career_intelligence.py` (20 tests). Backend suite 387 passing.
+- [ ] No learning resources are shipped. Roadmap steps say so until staff add verified links.
+- [ ] GitHub consistency (FR-905) is not built. It needs legal sign-off first.
+- [ ] Frontend for roadmaps and the goal progress view is not built.
+
 ## Phase 0 — Planning and validation
 
 ### Documentation
@@ -521,8 +540,8 @@ Still open:
 - [ ] Scale role pages to roles that met the Phase 1 threshold
 
 ## Phase 3 — Career intelligence
-- [ ] Personalized career roadmaps (FR-904) with link checking
-- [ ] Career Improvement Loop (FR-602)
+- [x] Personalized career roadmaps (FR-904) with link checking (see Phase 13)
+- [x] Career Improvement Loop (FR-602) (see Phase 13)
 - [ ] GitHub consistency analysis (FR-905) — only after legal sign-off and consent design
 
 ## Phase 4 — Coach and scale (not scheduled)

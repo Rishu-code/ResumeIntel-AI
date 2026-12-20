@@ -30,6 +30,12 @@ from apps.analysis.views import (
 )
 from apps.analytics.views import UserFeedbackViewSet
 from apps.blog.views import BlogCategoryViewSet, BlogPostViewSet, BlogTagViewSet
+from apps.career.intelligence_views import (
+    GoalCycleView,
+    GoalProgressView,
+    ImprovementGoalViewSet,
+    RoadmapGenerateView,
+)
 from apps.career.views import CareerProfileView, CareerRoadmapViewSet, RoadmapMilestoneViewSet
 from apps.chatbot.views import ChatConversationViewSet, ChatMessageViewSet
 from apps.cover_letters.views import CoverLetterViewSet
@@ -82,6 +88,7 @@ router.register("job-matches", JobMatchViewSet, basename="job-match")
 router.register("skill-gaps", SkillGapViewSet, basename="skill-gap")
 router.register("career/roadmaps", CareerRoadmapViewSet, basename="career-roadmap")
 router.register("career/milestones", RoadmapMilestoneViewSet, basename="roadmap-milestone")
+router.register("career/goals", ImprovementGoalViewSet, basename="improvement-goal")
 router.register("interview-sessions", InterviewSessionViewSet, basename="interview-session")
 router.register("interview-questions", InterviewQuestionViewSet, basename="interview-question")
 router.register("interview-answers", InterviewAnswerViewSet, basename="interview-answer")
@@ -112,6 +119,15 @@ urlpatterns = [
         name="guest-analysis-detail",
     ),
     path("career/profile/", CareerProfileView.as_view(), name="career-profile"),
+    path("career/goals/<uuid:pk>/cycles/", GoalCycleView.as_view(), name="career-goal-cycles"),
+    path(
+        "career/goals/<uuid:pk>/progress/", GoalProgressView.as_view(), name="career-goal-progress"
+    ),
+    path(
+        "career/roadmaps/<uuid:pk>/generate/",
+        RoadmapGenerateView.as_view(),
+        name="career-roadmap-generate",
+    ),
     # Job matching paths from the product spec. They reuse the job and match viewsets.
     path(
         "jobs/",

@@ -94,6 +94,13 @@ class RoadmapMilestone(TimeStampedModel):
         blank=True,
         related_name="roadmap_milestones",
     )
+    resource = models.ForeignKey(
+        "career.LearningResource",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="milestones",
+    )
 
     class Meta:
         ordering = ["position"]
@@ -106,3 +113,109 @@ class RoadmapMilestone(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.position}. {self.title}"
+
+
+class LearningResource(TimeStampedModel):
+    """A curated learning link. Staff add these in the admin; nothing is generated.
+
+    Only `verified` resources appear in roadmaps. The weekly link check (`check_learning_links`)
+    sets the status from a live request.
+    """
+
+    class Status(models.TextChoices):
+        UNVERIFIED = "unverified", "Unverified"
+        VERIFIED = "verified", "Verified"
+        BROKEN = "broken", "Broken"
+
+    skill = models.ForeignKey(
+        "skills.Skill",
+        on_delete=models.CASCADE,
+        related_name="learning_resources",
+    )
+    title = models.CharField(max_length=200)
+    provider = models.CharField(max_length=120)
+    url = models.URLField(max_length=500)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.UNVERIFIED)
+    http_status = models.PositiveSmallIntegerField(null=True, blank=True)
+    last_checked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["title"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(url__startswith="https://"),
+                name="learning_resource_https_only",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class ImprovementGoal(TimeStampedModel):
+    """FR-602: a target for one resume, tracked across recorded cycles."""
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="improvement_goals",
+    )
+    resume = models.ForeignKey(
+        "resumes.Resume",
+        on_delete=models.CASCADE,
+        related_name="improvement_goals",
+    )
+    target_role = models.CharField(max_length=120, blank=True)
+    target_score = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MaxValueValidator(100)]
+    )
+    job = models.ForeignKey(
+        "jobs.JobDescription",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="improvement_goals",
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(target_score__isnull=True) | Q(target_score__lte=100),
+                name="improvement_goal_score_range",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Goal for {self.resume_id}"
+
+
+class ImprovementCycle(TimeStampedModel):
+    """One scored snapshot of a goal's resume version. Positions run 1, 2, 3 ..."""
+
+    goal = models.ForeignKey(
+        ImprovementGoal,
+        on_delete=models.CASCADE,
+        related_name="cycles",
+    )
+    position = models.PositiveIntegerField()
+    resume_version = models.ForeignKey(
+        "resumes.ResumeVersion",
+        on_delete=models.CASCADE,
+        related_name="improvement_cycles",
+    )
+    overall_score = models.PositiveSmallIntegerField(validators=[MaxValueValidator(100)])
+    match_score = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MaxValueValidator(100)]
+    )
+    category_scores = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(fields=["goal", "position"], name="unique_cycle_position"),
+            models.CheckConstraint(condition=Q(position__gte=1), name="cycle_position_min"),
+        ]
+
+    def __str__(self) -> str:
+        return f"Cycle {self.position} of {self.goal_id}"

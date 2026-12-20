@@ -35,7 +35,7 @@ Configured in `config/settings/base.py` (`DATA_RETENTION`) and enforced by `purg
 | `analysis` | ResumeAnalysis, ResumeScore, ResumeIssue, ResumeRecommendation, ResumeEvidence, AgentExecution, GuestAnalysis, ResumeReport |
 | `jobs` | JobDescription, JobRequirement, JobMatch, SkillGap |
 | `skills` | Skill, UserSkill |
-| `career` | CareerProfile, CareerRoadmap, RoadmapMilestone |
+| `career` | CareerProfile, CareerRoadmap, RoadmapMilestone, LearningResource, ImprovementGoal, ImprovementCycle |
 | `interviews` | InterviewSession, InterviewQuestion, InterviewAnswer, InterviewFeedback |
 | `github_analysis` | GitHubAnalysis |
 | `portfolio` | PortfolioAnalysis |
@@ -48,7 +48,7 @@ Configured in `config/settings/base.py` (`DATA_RETENTION`) and enforced by `purg
 | `analytics` | UserFeedback |
 | `notifications` | Notification |
 
-Total domain models: 45.
+Total domain models: 48.
 
 ## Tables
 
@@ -567,11 +567,76 @@ Primary key: UUID (`id`). Table: `career_roadmapmilestone`.
 | `status` | CharField | max 12; choices: pending, in_progress, done; validators: MaxLengthValidator |
 | `due_date` | DateField | nullable; optional |
 | `skill` | FK → `skills.Skill` | indexed; on_delete=SET_NULL; nullable; optional |
+| `resource` | FK → `career.LearningResource` | indexed; on_delete=SET_NULL; nullable; optional |
 
 Constraints and indexes:
 
 - unique `unique_milestone_position` on (roadmap, position)
 - check `milestone_position_min`
+
+### `career.LearningResource`
+
+A curated learning link. Staff add these in the admin; nothing is generated.
+
+Primary key: UUID (`id`). Table: `career_learningresource`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `created_at` | DateTimeField | indexed; optional; set on create |
+| `updated_at` | DateTimeField | optional; set on save |
+| `skill` | FK → `skills.Skill` | indexed; on_delete=CASCADE |
+| `title` | CharField | max 200; validators: MaxLengthValidator |
+| `provider` | CharField | max 120; validators: MaxLengthValidator |
+| `url` | URLField | max 500; validators: URLValidator, MaxLengthValidator |
+| `status` | CharField | max 12; choices: unverified, verified, broken; validators: MaxLengthValidator |
+| `http_status` | PositiveSmallIntegerField | nullable; optional; validators: MinValueValidator, MaxValueValidator |
+| `last_checked_at` | DateTimeField | nullable; optional |
+
+Constraints and indexes:
+
+- check `learning_resource_https_only`
+
+### `career.ImprovementGoal`
+
+FR-602: a target for one resume, tracked across recorded cycles.
+
+Primary key: UUID (`id`). Table: `career_improvementgoal`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `created_at` | DateTimeField | indexed; optional; set on create |
+| `updated_at` | DateTimeField | optional; set on save |
+| `owner` | FK → `accounts.User` | indexed; on_delete=CASCADE |
+| `resume` | FK → `resumes.Resume` | indexed; on_delete=CASCADE |
+| `target_role` | CharField | max 120; optional; validators: MaxLengthValidator |
+| `target_score` | PositiveSmallIntegerField | nullable; optional; validators: MaxValueValidator, MinValueValidator |
+| `job` | FK → `jobs.JobDescription` | indexed; on_delete=SET_NULL; nullable; optional |
+
+Constraints and indexes:
+
+- check `improvement_goal_score_range`
+
+### `career.ImprovementCycle`
+
+One scored snapshot of a goal's resume version. Positions run 1, 2, 3 ...
+
+Primary key: UUID (`id`). Table: `career_improvementcycle`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `created_at` | DateTimeField | indexed; optional; set on create |
+| `updated_at` | DateTimeField | optional; set on save |
+| `goal` | FK → `career.ImprovementGoal` | indexed; on_delete=CASCADE |
+| `position` | PositiveIntegerField | validators: MinValueValidator, MaxValueValidator |
+| `resume_version` | FK → `resumes.ResumeVersion` | indexed; on_delete=CASCADE |
+| `overall_score` | PositiveSmallIntegerField | validators: MaxValueValidator, MinValueValidator |
+| `match_score` | PositiveSmallIntegerField | nullable; optional; validators: MaxValueValidator, MinValueValidator |
+| `category_scores` | JSONField | optional |
+
+Constraints and indexes:
+
+- unique `unique_cycle_position` on (goal, position)
+- check `cycle_position_min`
 
 ## App: `interviews`
 
