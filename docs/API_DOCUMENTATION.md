@@ -157,6 +157,7 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | PUT | `/api/v1/cover-letters/{id}/` | `api_v1_cover_letters_update` | — | 200 |
 | PATCH | `/api/v1/cover-letters/{id}/` | `api_v1_cover_letters_partial_update` | — | 200 |
 | DELETE | `/api/v1/cover-letters/{id}/` | `api_v1_cover_letters_destroy` | — | 204 |
+| POST | `/api/v1/cover-letters/{id}/draft/` | `api_v1_cover_letters_draft_create` | — | 200 |
 | GET | `/api/v1/dashboard/analytics/` | `api_v1_dashboard_analytics_retrieve` | — | 200 |
 | GET | `/api/v1/dashboard/overview/` | `api_v1_dashboard_overview_retrieve` | — | 200 |
 | GET | `/api/v1/feedback/` | `api_v1_feedback_list` | `category`, `ordering`, `page`, `page_size`, `search` | 200 |

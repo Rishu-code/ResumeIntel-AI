@@ -4,7 +4,12 @@ from typing import Any
 
 from django.db import transaction
 from django.db.models import QuerySet
+from drf_spectacular.utils import extend_schema
+from rest_framework.decorators import action
+from rest_framework.request import Request
+from rest_framework.response import Response
 
+from apps.cover_letters.drafting import draft_letter
 from apps.cover_letters.models import CoverLetter
 from apps.cover_letters.serializers import CoverLetterSerializer
 from apps.subscriptions.models import UsageRecord
@@ -35,3 +40,10 @@ class CoverLetterViewSet(OwnedModelViewSet):
         letter = serializer.save(owner=self.request.user)
         record_usage(self.request.user, UsageRecord.Feature.COVER_LETTER)
         record("cover_letter.created", actor=self.request.user, obj=letter)
+
+    @extend_schema(request=None, responses={200: None})
+    @action(detail=True, methods=["post"])
+    def draft(self, request: Request, pk: str | None = None) -> Response:
+        """Writes the body from the linked job and resume. Replaces the current body."""
+        result = draft_letter(self.get_object(), actor=request.user)
+        return Response({"body": result.body, "claims": result.claims, "notes": result.notes})

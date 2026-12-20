@@ -41,6 +41,16 @@ class CoverLetterSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
 
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        instance = self.instance
+        if instance is not None and instance.status == CoverLetter.Status.FINAL:
+            changed = set(attrs) - {"status"}
+            if changed:
+                raise serializers.ValidationError(
+                    {"status": ["A final letter cannot be edited. Change it to draft first."]}
+                )
+        return attrs
+
     def validate_title(self, value: str) -> str:
         if not value.strip():
             raise serializers.ValidationError("Give the letter a title.")

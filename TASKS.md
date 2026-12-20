@@ -431,6 +431,26 @@ Still open:
 - [ ] Model-written questions or feedback are not used. Adding them would need an evaluation set.
 - [ ] Frontend for mock interviews is not built.
 
+## Phase 15 — Advanced tools: cover letters (completed 2026-12-20, backend only)
+
+Scope chosen by the user: cover letters only. Portfolio analysis, the chatbot and GitHub analysis
+are not built in this phase.
+
+- [x] Grounded drafts: `POST /api/v1/cover-letters/{id}/draft/` writes the body from the linked job
+      and resume version. It uses only skills that are both required by the job and named in the
+      resume, up to two resume bullets unchanged, and the company and role from the job record.
+- [x] Missing skills are returned as notes and kept out of the letter, so it never claims them.
+- [x] Figure check: every number in a draft must appear in the resume or job text, or the draft is
+      refused (`unsupported_figure`).
+- [x] Tone changes the opening sentence only. Without a job the draft is generic, and says so.
+- [x] Final letters are locked: drafting returns 409 and body edits return 400 until the status is
+      set back to draft.
+- [x] Tests: `test_cover_letters.py` (10 tests). Backend suite 409 passing.
+- [ ] Portfolio analysis (`portfolio` app): not built. Needs SSRF limits on fetched URLs.
+- [ ] Chatbot replies (`chatbot` app): not built. Needs a model key and a grounding spec.
+- [ ] GitHub analysis: flag off. Needs legal sign-off (R-12).
+- [ ] Frontend for cover letters is not built.
+
 ## Phase 0 — Planning and validation
 
 ### Documentation
