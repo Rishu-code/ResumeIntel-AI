@@ -111,6 +111,8 @@ class InterviewFeedback(TimeStampedModel):
     score = models.PositiveSmallIntegerField(validators=[MaxValueValidator(10)])
     strengths = models.TextField(blank=True, max_length=2000)
     improvements = models.TextField(blank=True, max_length=2000)
+    breakdown = models.JSONField(default=dict, blank=True)
+    rubric_version = models.CharField(max_length=16, blank=True)
 
     class Meta:
         constraints = [

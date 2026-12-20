@@ -411,6 +411,26 @@ Still open:
 - [ ] GitHub consistency (FR-905) is not built. It needs legal sign-off first.
 - [ ] Frontend for roadmaps and the goal progress view is not built.
 
+## Phase 14 — Mock interviews (completed 2026-12-20, backend only)
+
+- [x] Question plans: `POST /api/v1/interview-sessions/{id}/generate-questions/` (1 to 12 questions,
+      default 8, once per session). Questions come from the job's required and preferred skills
+      (casing as in the job text), the job's years requirement, up to two resume bullets the user
+      owns, and a fixed behavioural bank. Nothing about the person is invented.
+- [x] Answer rubric (`RUBRIC_VERSION` 1.0.0): structure, relevance, specifics and length, each 0 to
+      1, weighted to a 0 to 10 score. The breakdown and the fixed-text messages are stored with the
+      feedback. Scoring is deterministic and uses no model.
+- [x] Feedback is created with each answer (`InterviewFeedback.breakdown`, `rubric_version`).
+- [x] Session summary: `GET /api/v1/interview-sessions/{id}/summary/` gives answered and unanswered
+      counts, the average score, per-dimension averages, the weakest dimension with its advice, and
+      each question's result. It carries the practice-estimate disclaimer.
+- [x] Fix found while testing: the relevance tokenizer kept trailing full stops, so "service." did
+      not match "service".
+- [x] Tests: `test_mock_interviews.py` (12 tests). Backend suite 399 passing.
+- [ ] Voice answers and speech-to-text are not built. Answers are typed.
+- [ ] Model-written questions or feedback are not used. Adding them would need an evaluation set.
+- [ ] Frontend for mock interviews is not built.
+
 ## Phase 0 — Planning and validation
 
 ### Documentation

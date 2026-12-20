@@ -15,12 +15,19 @@ from apps.interviews.models import (
     InterviewSession,
 )
 from apps.interviews.serializers import (
+    GenerateQuestionsSerializer,
     InterviewAnswerSerializer,
     InterviewFeedbackSerializer,
     InterviewQuestionSerializer,
     InterviewSessionSerializer,
 )
-from apps.interviews.services import complete_session, start_session, submit_answer
+from apps.interviews.services import (
+    complete_session,
+    generate_questions,
+    session_summary,
+    start_session,
+    submit_answer,
+)
 from core.viewsets import OwnedCreateListViewSet, OwnedModelViewSet, OwnedReadOnlyViewSet
 
 
@@ -50,6 +57,27 @@ class InterviewSessionViewSet(OwnedModelViewSet):
     def complete(self, request: Request, pk: str | None = None) -> Response:
         session = complete_session(self.get_object(), actor=request.user)
         return Response(InterviewSessionSerializer(session).data)
+
+    @extend_schema(
+        request=GenerateQuestionsSerializer,
+        responses={201: InterviewQuestionSerializer(many=True)},
+    )
+    @action(detail=True, methods=["post"], url_path="generate-questions")
+    def generate_questions(self, request: Request, pk: str | None = None) -> Response:
+        serializer = GenerateQuestionsSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        questions = generate_questions(
+            self.get_object(),
+            actor=request.user,
+            count=serializer.validated_data["count"],
+            resume_version=serializer.validated_data.get("resume_version"),
+        )
+        return Response(InterviewQuestionSerializer(questions, many=True).data, status=201)
+
+    @extend_schema(request=None, responses={200: None})
+    @action(detail=True, methods=["get"])
+    def summary(self, request: Request, pk: str | None = None) -> Response:
+        return Response(session_summary(self.get_object()))
 
 
 class InterviewQuestionViewSet(OwnedModelViewSet):

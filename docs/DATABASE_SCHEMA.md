@@ -704,6 +704,8 @@ Primary key: UUID (`id`). Table: `interviews_interviewfeedback`.
 | `score` | PositiveSmallIntegerField | validators: MaxValueValidator, MinValueValidator |
 | `strengths` | TextField | max 2000; optional |
 | `improvements` | TextField | max 2000; optional |
+| `breakdown` | JSONField | optional |
+| `rubric_version` | CharField | max 16; optional; validators: MaxLengthValidator |
 
 Constraints and indexes:
 

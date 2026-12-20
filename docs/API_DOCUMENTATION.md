@@ -187,7 +187,9 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | PATCH | `/api/v1/interview-sessions/{id}/` | `api_v1_interview_sessions_partial_update` | — | 200 |
 | DELETE | `/api/v1/interview-sessions/{id}/` | `api_v1_interview_sessions_destroy` | — | 204 |
 | POST | `/api/v1/interview-sessions/{id}/complete/` | `api_v1_interview_sessions_complete_create` | — | 200 |
+| POST | `/api/v1/interview-sessions/{id}/generate-questions/` | `api_v1_interview_sessions_generate_questions_create` | `difficulty`, `job`, `ordering`, `page`, `page_size`, `search`, `status` | 201 |
 | POST | `/api/v1/interview-sessions/{id}/start/` | `api_v1_interview_sessions_start_create` | — | 200 |
+| GET | `/api/v1/interview-sessions/{id}/summary/` | `api_v1_interview_sessions_summary_retrieve` | — | 200 |
 | GET | `/api/v1/job-descriptions/` | `api_v1_job_descriptions_list` | `company`, `ordering`, `page`, `page_size`, `search` | 200 |
 | POST | `/api/v1/job-descriptions/` | `api_v1_job_descriptions_create` | — | 201 |
 | GET | `/api/v1/job-descriptions/{id}/` | `api_v1_job_descriptions_retrieve` | — | 200 |

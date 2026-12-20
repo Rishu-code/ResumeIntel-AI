@@ -11,6 +11,7 @@ from apps.interviews.models import (
     InterviewSession,
 )
 from apps.jobs.models import JobDescription
+from apps.resumes.models import ResumeVersion
 from core.fields import OwnedPrimaryKeyRelatedField
 
 
@@ -96,5 +97,24 @@ class InterviewFeedbackSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = InterviewFeedback
-        fields = ["id", "answer", "score", "strengths", "improvements", "created_at"]
+        fields = [
+            "id",
+            "answer",
+            "score",
+            "strengths",
+            "improvements",
+            "breakdown",
+            "rubric_version",
+            "created_at",
+        ]
         read_only_fields = fields
+
+
+class GenerateQuestionsSerializer(serializers.Serializer):
+    count = serializers.IntegerField(min_value=1, max_value=12, default=8)
+    resume_version = OwnedPrimaryKeyRelatedField(
+        model=ResumeVersion,
+        scope=lambda user: ResumeVersion.objects.filter(resume__owner=user),
+        required=False,
+        allow_null=True,
+    )
