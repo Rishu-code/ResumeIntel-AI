@@ -614,7 +614,7 @@ def test_guest_can_submit_text_and_read_only_their_own_status(anon_client: APICl
     )
     assert created.status_code == 201
     data = created.json()["data"]
-    assert data["status"] == "queued"  # no result is fabricated before the engine exists
+    assert data["status"] == "completed"  # FR-702: the limited score is produced at submission
     assert "resume_text" not in data
     assert "guest_token" in anon_client.cookies
 

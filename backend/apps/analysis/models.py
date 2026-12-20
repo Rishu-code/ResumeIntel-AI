@@ -242,6 +242,7 @@ class GuestAnalysis(TimeStampedModel, UUIDModel):
         default=ResumeAnalysis.Status.QUEUED,
     )
     expires_at = models.DateTimeField(db_index=True)
+    result = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

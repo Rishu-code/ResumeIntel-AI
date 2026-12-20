@@ -31,11 +31,11 @@ class GuestAnalysisCreateSerializer(serializers.Serializer):
 
 
 class GuestAnalysisSerializer(serializers.ModelSerializer):
-    """Never includes the submitted text."""
+    """Never includes the submitted text. The result is the limited FR-702 score only."""
 
     class Meta:
         model = GuestAnalysis
-        fields = ["id", "status", "created_at", "expires_at"]
+        fields = ["id", "status", "result", "created_at", "expires_at"]
         read_only_fields = fields
 
 

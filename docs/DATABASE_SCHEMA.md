@@ -374,6 +374,7 @@ Primary key: UUID (`id`). Table: `analysis_guestanalysis`.
 | `resume_text` | TextField | validators: MaxLengthValidator, validate_not_blank_text |
 | `status` | CharField | max 16; choices: queued, running, completed, failed; validators: MaxLengthValidator |
 | `expires_at` | DateTimeField | indexed |
+| `result` | JSONField | optional |
 
 Constraints and indexes:
 

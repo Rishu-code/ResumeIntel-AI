@@ -451,7 +451,7 @@ are not built in this phase.
 - [ ] GitHub analysis: flag off. Needs legal sign-off (R-12).
 - [ ] Frontend for cover letters is not built.
 
-## Phase 16 — SEO and CMS (completed 2026-12-20, backend only)
+## Phase 16 — SEO and CMS (completed 2026-12-20; backend and role page frontend)
 
 - [x] Role checker pages (FR-701): `RolePage` with slug, path, role name, unique title, H1, meta
       description, intro and FAQ. Public API `GET /api/v1/seo/role-pages/` (drafts never returned)
@@ -464,12 +464,21 @@ are not built in this phase.
       published role pages and published posts (`/blog/{slug}`). Drafts are excluded.
 - [x] CMS publish check: a published blog post needs an excerpt and a body (model `clean`, so the
       admin enforces it).
-- [x] Tests: `test_seo_cms.py` (12 tests). Backend suite 422 passing.
-- [ ] No role page content is shipped. Staff must write the FAQs and descriptions; the audit
+- [x] Tests: `test_seo_cms.py` (12 tests). `test_guest_first_score.py` (4 tests) for FR-702.
+- [x] No role page content is shipped. Staff must write the FAQs and descriptions; the audit
       reports nothing until they do.
-- [ ] Frontend role pages are not connected to the API. The existing static pages stay as they are.
-- [ ] FR-702 anonymous first score on role pages is not connected to the analysis engine.
-- [ ] Lighthouse SEO scores for pilot role pages are not measured (no pilot pages exist yet).
+- [x] FR-702 anonymous first score: the guest submission is scored at once by the deterministic
+      engine. The stored result has an overall estimate, confidence, issue count and the two most
+      important issue messages. Evidence, rewrites and history stay locked. The result never holds
+      the submitted text. A scoring failure marks the row failed and records only the error class.
+- [x] Frontend: `/resume-checker/[slug]` server page fetches the published role page (404 for drafts
+      and unknown slugs), sets metadata from the API, and renders H1, intro, FAQ and escaped
+      JSON-LD (`components/marketing/role-page-view.tsx`, `services/seo-api.ts`).
+- [x] Frontend tests: `role-pages.test.tsx` (7 tests). Vitest 95 passing; lint, typecheck, format
+      and `npm run build` pass; the route is built as dynamic.
+- [ ] Lighthouse SEO scores for pilot role pages are not measured. No pilot pages exist yet, and
+      no browser run was done in this phase.
+- [ ] Pilot role page content (FAQs, descriptions) is not written. Staff add it in the admin.
 
 ## Phase 0 — Planning and validation
 
