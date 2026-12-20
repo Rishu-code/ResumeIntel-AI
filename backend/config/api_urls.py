@@ -10,6 +10,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, Spec
 from rest_framework.routers import DefaultRouter
 
 from apps.accounts.urls import urlpatterns as account_urls
+from apps.analysis.agent_views import ResumePipelineView
 from apps.analysis.dashboard_views import DashboardAnalyticsView, DashboardOverviewView
 from apps.analysis.guest_views import GuestAnalysisDetailView, GuestAnalysisView
 from apps.analysis.heatmap_views import ResumeCompareView, ResumeHeatmapView
@@ -124,6 +125,11 @@ urlpatterns = [
         name="jobs-match-detail",
     ),
     path("jobs/compare/", JobCompareView.as_view(), name="jobs-compare"),
+    path(
+        "resumes/<uuid:pk>/agent-pipeline/",
+        ResumePipelineView.as_view(),
+        name="resume-agent-pipeline",
+    ),
     path(
         "jobs/<uuid:pk>/",
         JobDescriptionViewSet.as_view(

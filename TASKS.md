@@ -297,6 +297,44 @@ Still open:
 - Matching runs in the request, not in Celery. Large batches will need the task queue.
 - No browser end-to-end test was run.
 
+## Phase 10 — Multi-agent LangGraph resume pipeline (completed 2026-12-20, backend only)
+
+- [x] LangGraph pipeline in `backend/ai/graphs/resume_pipeline.py` (FR-801, FR-906): parse, ats,
+      match (only with a target job), rewrite, critic, finalize. Dependencies are injected, so the
+      graph runs without Django or a network call.
+- [x] Scores come only from the deterministic scoring engine. No model generates a score. Tests
+      check the pipeline score equals `score_document` on the same text.
+- [x] Rewriter (`ai/agents/rewriter.py`): rule-based by default. It removes first-person openers,
+      replaces a few weak lead-ins with fixed verbs, and adds a placeholder that asks for a real
+      result when a bullet has no number. It never adds a fact.
+- [x] Optional LLM proposer (`llm_proposer`), used only when the request sets `use_llm`. Its output
+      is always checked by the critic. Without a configured key the request returns 409
+      `llm_not_configured`.
+- [x] Critic (`ai/agents/critic.py`), deterministic. Rejects a rewrite that adds a number, a skill
+      or tool, a protected characteristic, or excess length. A new capitalised name, or the
+      placeholder, needs the user to confirm. A seeded set of 60 fabricated-metric rewrites is
+      rejected at 100% (FR-906 bar: 95%).
+- [x] Failed nodes are recorded by exception class name and route to finalize. The pipeline
+      reports `status: failed` with the errors.
+- [x] Each node writes an `AgentExecution` row (agent name, status, timings, exception name). Rows
+      hold no resume or job text. A test checks this.
+- [x] `POST /api/v1/resumes/{id}/agent-pipeline/` (body: optional `target_job`, `use_llm`). Throttled
+      with the `analysis` scope. Owner-only.
+- [x] `langgraph` and `langchain-core` moved into the main dependencies (no torch). Gemini and
+      sentence-transformers stay in the `ai` extra.
+- [x] Tests: `backend/tests/test_agent_pipeline.py` (22 tests). Full backend suite: 328 passed.
+
+Still open:
+- Frontend panel for the pipeline (suggestions with accept, edit, reject per FR-502) is not built.
+- Accept, edit and reject are not stored. The endpoint returns suggestions and does not persist
+  them. This needs a model and a decision endpoint.
+- The live Gemini proposer has no test against the real model (no key in this environment). The
+  fake-model path is tested.
+- Multi-agent specialists beyond these six nodes (for example a separate critic agent with its own
+  model) are not built. The critic is deterministic.
+- Pipeline runs inside the request, not in Celery.
+- No browser end-to-end test was run.
+
 ## Phase 0 — Planning and validation
 
 ### Documentation

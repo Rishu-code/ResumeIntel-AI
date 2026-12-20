@@ -223,6 +223,7 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | PUT | `/api/v1/resumes/{id}/` | `api_v1_resumes_update` | — | 200 |
 | PATCH | `/api/v1/resumes/{id}/` | `api_v1_resumes_partial_update` | — | 200 |
 | DELETE | `/api/v1/resumes/{id}/` | `api_v1_resumes_destroy` | — | 204 |
+| POST | `/api/v1/resumes/{id}/agent-pipeline/` | `api_v1_resumes_agent_pipeline_create` | — | 200 |
 | GET | `/api/v1/resumes/{id}/analysis/` | `api_v1_resumes_analysis_retrieve` | — | 200 |
 | POST | `/api/v1/resumes/{id}/analyze/` | `api_v1_resumes_analyze_create` | — | 200 |
 | GET | `/api/v1/resumes/{id}/compare/` | `api_v1_resumes_compare_retrieve` | — | 200 |
