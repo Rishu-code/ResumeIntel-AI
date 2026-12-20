@@ -235,6 +235,33 @@ Not done in this phase (also listed in the methodology `not_evaluated` field):
 
 Phases 8 to 18 from the later roadmap request are not started.
 
+## Phase 8 — Analysis dashboard and PDF reports (completed 2026-12-20, partial)
+
+- [x] ReportLab PDF (5.1.3): cover, overview, overall score, ATS, category scores, skills,
+      issues, recommendations, priorities, methodology and disclaimer. Escapes user text.
+- [x] `ResumeReport` model (migration `analysis.0004_resume_reports`); PDFs stored in private
+      storage (`RESUME_REPORT_ROOT`, default `private_uploads/reports`), file removed on row delete.
+- [x] `POST /resumes/{id}/reports/`, `GET /resumes/{id}/reports/`, `GET /reports/{id}/download/`
+      (owner only; `Cache-Control: private, no-store`).
+- [x] `GET /dashboard/overview/` and `GET /dashboard/analytics/` from stored rows; averages use
+      each resume's latest completed analysis. Replaces the synthetic dashboard figures.
+- [x] Frontend: analysis panel on the resume page (score, confidence, radar and progress
+      bars, filterable issues, passed checks, recommendations, report generation and download);
+      live dashboard overview (stats, score history line, severity donut, activity bars, category
+      averages, resume and recent-analysis lists). Loading, error, empty and retry states.
+- [x] Recharts charts carry text summaries in their accessible labels.
+
+Not done in this phase:
+- Text heatmap with issue highlighting: most uploads have no coordinates, so the planned
+  highlighted-text view needs more work. Issues show their original text instead.
+- Side-by-side comparison of versions (original, optimised, previous, current).
+- Job-matching views (Phase 9) and any job-specific reporting.
+- Report download links use a session cookie on the API origin; a cross-origin deployment
+  needs the cookie policy checked.
+- Analytics aggregate in Python over all completed analyses; move to database aggregation
+  if history grows large.
+- No browser end-to-end test was run.
+
 ## Phase 0 — Planning and validation
 
 ### Documentation

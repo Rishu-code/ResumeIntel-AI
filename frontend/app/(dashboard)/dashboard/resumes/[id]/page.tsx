@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { AnalysisPanel } from "@/features/analysis/analysis-panel";
 import { ResumePreview } from "@/features/resumes/resume-preview";
 import { getServerAccount } from "@/lib/server-auth";
 
@@ -22,5 +23,10 @@ export default async function ResumeDetailPage({ params }: { params: Params }) {
   if (!UUID.test(id)) {
     notFound();
   }
-  return <ResumePreview resumeId={id} />;
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-10">
+      <ResumePreview resumeId={id} />
+      <AnalysisPanel resumeId={id} />
+    </div>
+  );
 }

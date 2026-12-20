@@ -7,6 +7,7 @@ from django.core.validators import MaxLengthValidator, MaxValueValidator, MinVal
 from django.db import models
 from django.db.models import Q
 
+from apps.analysis.storage import private_report_storage
 from core.models import TimeStampedModel, UUIDModel
 from core.validators import validate_not_blank_text
 
@@ -250,3 +251,24 @@ class GuestAnalysis(TimeStampedModel, UUIDModel):
 
     def __str__(self) -> str:
         return f"Guest analysis {self.pk} ({self.status})"
+
+
+class ResumeReport(TimeStampedModel):
+    """A generated PDF for one completed analysis. The file lives in private storage."""
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="resume_reports",
+    )
+    analysis = models.ForeignKey(ResumeAnalysis, on_delete=models.CASCADE, related_name="reports")
+    file = models.FileField(upload_to="reports/%Y/%m", storage=private_report_storage)
+    sha256 = models.CharField(max_length=64)
+    size_bytes = models.PositiveIntegerField()
+    rubric_version = models.CharField(max_length=16)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"Report {self.pk}"

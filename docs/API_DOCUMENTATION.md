@@ -148,6 +148,8 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | PUT | `/api/v1/cover-letters/{id}/` | `api_v1_cover_letters_update` | — | 200 |
 | PATCH | `/api/v1/cover-letters/{id}/` | `api_v1_cover_letters_partial_update` | — | 200 |
 | DELETE | `/api/v1/cover-letters/{id}/` | `api_v1_cover_letters_destroy` | — | 204 |
+| GET | `/api/v1/dashboard/analytics/` | `api_v1_dashboard_analytics_retrieve` | — | 200 |
+| GET | `/api/v1/dashboard/overview/` | `api_v1_dashboard_overview_retrieve` | — | 200 |
 | GET | `/api/v1/feedback/` | `api_v1_feedback_list` | `category`, `ordering`, `page`, `page_size`, `search` | 200 |
 | POST | `/api/v1/feedback/` | `api_v1_feedback_create` | — | 201 |
 | GET | `/api/v1/feedback/{id}/` | `api_v1_feedback_retrieve` | — | 200 |
@@ -197,6 +199,7 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | GET | `/api/v1/recommendations/` | `api_v1_recommendations_list` | `analysis`, `ordering`, `page`, `page_size`, `priority`, `search`, `status` | 200 |
 | GET | `/api/v1/recommendations/{id}/` | `api_v1_recommendations_retrieve` | — | 200 |
 | PATCH | `/api/v1/recommendations/{id}/` | `api_v1_recommendations_partial_update` | — | 200 |
+| GET | `/api/v1/reports/{id}/download/` | `api_v1_reports_download_retrieve` | — | 200 |
 | GET | `/api/v1/resume-parse-jobs/` | `api_v1_resume_parse_jobs_list` | `ordering`, `page`, `page_size`, `resume`, `search`, `status` | 200 |
 | GET | `/api/v1/resume-parse-jobs/{id}/` | `api_v1_resume_parse_jobs_retrieve` | — | 200 |
 | GET | `/api/v1/resume-sections/` | `api_v1_resume_sections_list` | `kind`, `ordering`, `page`, `page_size`, `search`, `version` | 200 |
@@ -217,6 +220,8 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | POST | `/api/v1/resumes/{id}/parse/` | `api_v1_resumes_parse_create` | — | 202 |
 | GET | `/api/v1/resumes/{id}/preview/` | `api_v1_resumes_preview_retrieve` | `version` | 200 |
 | GET | `/api/v1/resumes/{id}/recommendations/` | `api_v1_resumes_recommendations_list` | `page`, `page_size` | 200 |
+| GET | `/api/v1/resumes/{id}/reports/` | `api_v1_resumes_reports_list` | — | 200 |
+| POST | `/api/v1/resumes/{id}/reports/` | `api_v1_resumes_reports_create` | — | 200 |
 | GET | `/api/v1/resumes/{id}/scores/` | `api_v1_resumes_scores_retrieve` | — | 200 |
 | GET | `/api/v1/resumes/{id}/versions/` | `api_v1_resumes_versions_list` | `language`, `ordering`, `page`, `page_size`, `search` | 200 |
 | GET | `/api/v1/seo/pages/` | `api_v1_seo_pages_list` | `noindex`, `ordering`, `page`, `page_size`, `path`, `search` | 200 |

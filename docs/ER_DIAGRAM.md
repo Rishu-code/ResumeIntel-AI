@@ -91,6 +91,11 @@ erDiagram
         uuid id PK
         string status
     }
+    ResumeReport {
+        uuid id PK
+        uuid owner_id FK
+        uuid analysis_id FK
+    }
     JobDescription {
         uuid id PK
         uuid owner_id FK
@@ -276,6 +281,8 @@ erDiagram
     ResumeSection |o--o{ ResumeEvidence : "source_section"
     User |o--o{ AgentExecution : "owner"
     ResumeAnalysis |o--o{ AgentExecution : "analysis"
+    User ||--o{ ResumeReport : "owner"
+    ResumeAnalysis ||--o{ ResumeReport : "analysis"
     User ||--o{ JobDescription : "owner"
     JobDescription ||--o{ JobRequirement : "job"
     Skill |o--o{ JobRequirement : "skill"

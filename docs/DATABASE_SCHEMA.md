@@ -32,7 +32,7 @@ Configured in `config/settings/base.py` (`DATA_RETENTION`) and enforced by `purg
 |---|---|
 | `accounts` | User, UserProfile, AuditLog |
 | `resumes` | Resume, ResumeVersion, ResumeSection, ResumeFile, ResumeParseJob, ResumeParseResult |
-| `analysis` | ResumeAnalysis, ResumeScore, ResumeIssue, ResumeRecommendation, ResumeEvidence, AgentExecution, GuestAnalysis |
+| `analysis` | ResumeAnalysis, ResumeScore, ResumeIssue, ResumeRecommendation, ResumeEvidence, AgentExecution, GuestAnalysis, ResumeReport |
 | `jobs` | JobDescription, JobRequirement, JobMatch, SkillGap |
 | `skills` | Skill, UserSkill |
 | `career` | CareerProfile, CareerRoadmap, RoadmapMilestone |
@@ -48,7 +48,7 @@ Configured in `config/settings/base.py` (`DATA_RETENTION`) and enforced by `purg
 | `analytics` | UserFeedback |
 | `notifications` | Notification |
 
-Total domain models: 44.
+Total domain models: 45.
 
 ## Tables
 
@@ -378,6 +378,23 @@ Primary key: UUID (`id`). Table: `analysis_guestanalysis`.
 Constraints and indexes:
 
 - index `guest_token_created_idx` on (token_hash, created_at)
+
+### `analysis.ResumeReport`
+
+A generated PDF for one completed analysis. The file lives in private storage.
+
+Primary key: UUID (`id`). Table: `analysis_resumereport`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `created_at` | DateTimeField | indexed; optional; set on create |
+| `updated_at` | DateTimeField | optional; set on save |
+| `owner` | FK → `accounts.User` | indexed; on_delete=CASCADE |
+| `analysis` | FK → `analysis.ResumeAnalysis` | indexed; on_delete=CASCADE |
+| `file` | FileField | max 100 |
+| `sha256` | CharField | max 64; validators: MaxLengthValidator |
+| `size_bytes` | PositiveIntegerField | validators: MinValueValidator, MaxValueValidator |
+| `rubric_version` | CharField | max 16; validators: MaxLengthValidator |
 
 ## App: `jobs`
 

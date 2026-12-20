@@ -78,6 +78,7 @@ class EnvSettings(BaseSettings):
     RESUME_UPLOAD_ROOT: str = ""
     RESUME_MAX_UPLOAD_BYTES: int = Field(default=5 * 1024 * 1024, ge=1024)
     RESUME_MAX_PAGES: int = Field(default=40, ge=1, le=200)
+    RESUME_REPORT_ROOT: str = ""
     RESUME_OCR_ENABLED: bool = False
     RESUME_NLP_ENABLED: bool = True
     SPACY_MODEL: str = "en_core_web_sm"
