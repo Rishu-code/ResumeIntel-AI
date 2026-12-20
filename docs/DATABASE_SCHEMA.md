@@ -44,11 +44,11 @@ Configured in `config/settings/base.py` (`DATA_RETENTION`) and enforced by `purg
 | `subscriptions` | Subscription, UsageRecord |
 | `payments` | Payment |
 | `blog` | BlogCategory, BlogTag, BlogPost |
-| `seo` | SEOPage, Redirect |
+| `seo` | SEOPage, Redirect, RolePage |
 | `analytics` | UserFeedback |
 | `notifications` | Notification |
 
-Total domain models: 48.
+Total domain models: 49.
 
 ## Tables
 
@@ -953,6 +953,31 @@ Primary key: UUID (`id`). Table: `seo_redirect`.
 Constraints and indexes:
 
 - check `redirect_not_self`
+
+### `seo.RolePage`
+
+FR-701: a public role checker page. Each page has its own title, description, H1 and FAQ.
+
+Primary key: UUID (`id`). Table: `seo_rolepage`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `created_at` | DateTimeField | indexed; optional; set on create |
+| `updated_at` | DateTimeField | optional; set on save |
+| `slug` | SlugField | unique; max 120; validators: RegexValidator, validate_slug_format, MaxLengthValidator |
+| `path` | CharField | unique; max 255; validators: validate_url_path, MaxLengthValidator |
+| `role_name` | CharField | max 120; validators: MaxLengthValidator |
+| `title` | CharField | unique; max 70; validators: MaxLengthValidator |
+| `h1` | CharField | max 120; validators: MaxLengthValidator |
+| `meta_description` | CharField | max 160; validators: MaxLengthValidator |
+| `intro` | TextField | max 2000; optional |
+| `faq` | JSONField | optional; validators: validate_faq |
+| `status` | CharField | max 10; choices: draft, published; validators: MaxLengthValidator |
+| `published_at` | DateTimeField | nullable; optional |
+
+Constraints and indexes:
+
+- check `published_role_pages_have_date`
 
 ## App: `analytics`
 

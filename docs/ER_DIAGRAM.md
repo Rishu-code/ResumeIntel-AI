@@ -264,6 +264,13 @@ erDiagram
         uuid id PK
         string source_path
     }
+    RolePage {
+        uuid id PK
+        string slug
+        string path
+        string title
+        string status
+    }
     UserFeedback {
         uuid id PK
         uuid owner_id FK

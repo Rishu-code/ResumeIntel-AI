@@ -69,7 +69,7 @@ from apps.resumes.views import (
     ResumeVersionViewSet,
     ResumeViewSet,
 )
-from apps.seo.views import RedirectViewSet, SEOPageViewSet
+from apps.seo.views import RedirectViewSet, RolePageViewSet, SEOPageViewSet, SitemapEntriesView
 from apps.skills.views import SkillViewSet, UserSkillViewSet
 from apps.subscriptions.views import SubscriptionViewSet, UsageRecordViewSet
 
@@ -106,6 +106,7 @@ router.register("blog/categories", BlogCategoryViewSet, basename="blog-category"
 router.register("blog/tags", BlogTagViewSet, basename="blog-tag")
 router.register("seo/pages", SEOPageViewSet, basename="seo-page")
 router.register("seo/redirects", RedirectViewSet, basename="redirect")
+router.register("seo/role-pages", RolePageViewSet, basename="role-page")
 router.register("feedback", UserFeedbackViewSet, basename="feedback")
 router.register("notifications", NotificationViewSet, basename="notification")
 
@@ -119,6 +120,7 @@ urlpatterns = [
         name="guest-analysis-detail",
     ),
     path("career/profile/", CareerProfileView.as_view(), name="career-profile"),
+    path("seo/sitemap-entries/", SitemapEntriesView.as_view(), name="seo-sitemap-entries"),
     path("career/goals/<uuid:pk>/cycles/", GoalCycleView.as_view(), name="career-goal-cycles"),
     path(
         "career/goals/<uuid:pk>/progress/", GoalProgressView.as_view(), name="career-goal-progress"

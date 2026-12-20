@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 
@@ -67,6 +68,18 @@ class BlogPost(TimeStampedModel):
                 name="published_posts_have_date",
             ),
         ]
+
+    def clean(self) -> None:
+        """A published post needs an excerpt for search results and a body for readers."""
+        super().clean()
+        if self.status == self.Status.PUBLISHED:
+            errors = {}
+            if not self.excerpt.strip():
+                errors["excerpt"] = ["Add an excerpt before publishing."]
+            if not self.body.strip():
+                errors["body"] = ["Add a body before publishing."]
+            if errors:
+                raise ValidationError(errors)
 
     def __str__(self) -> str:
         return self.title

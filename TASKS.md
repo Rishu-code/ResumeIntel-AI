@@ -451,6 +451,26 @@ are not built in this phase.
 - [ ] GitHub analysis: flag off. Needs legal sign-off (R-12).
 - [ ] Frontend for cover letters is not built.
 
+## Phase 16 — SEO and CMS (completed 2026-12-20, backend only)
+
+- [x] Role checker pages (FR-701): `RolePage` with slug, path, role name, unique title, H1, meta
+      description, intro and FAQ. Public API `GET /api/v1/seo/role-pages/` (drafts never returned)
+      and `GET /api/v1/seo/role-pages/{slug}/` with FAQPage and SoftwareApplication JSON-LD built
+      from stored text. FAQ rules: 2 to 10 complete entries, length limits.
+- [x] SEO audit: `manage.py audit_seo` reports short or missing titles and descriptions, missing
+      H1 or FAQ on role pages, missing blog excerpts, and titles shared across pages. Errors make
+      the command fail; warnings do not.
+- [x] Sitemap source: `GET /api/v1/seo/sitemap-entries/` lists indexable SEO pages (not noindex),
+      published role pages and published posts (`/blog/{slug}`). Drafts are excluded.
+- [x] CMS publish check: a published blog post needs an excerpt and a body (model `clean`, so the
+      admin enforces it).
+- [x] Tests: `test_seo_cms.py` (12 tests). Backend suite 422 passing.
+- [ ] No role page content is shipped. Staff must write the FAQs and descriptions; the audit
+      reports nothing until they do.
+- [ ] Frontend role pages are not connected to the API. The existing static pages stay as they are.
+- [ ] FR-702 anonymous first score on role pages is not connected to the analysis engine.
+- [ ] Lighthouse SEO scores for pilot role pages are not measured (no pilot pages exist yet).
+
 ## Phase 0 — Planning and validation
 
 ### Documentation

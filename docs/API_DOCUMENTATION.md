@@ -261,6 +261,9 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | GET | `/api/v1/seo/pages/{id}/` | `api_v1_seo_pages_retrieve` | — | 200 |
 | GET | `/api/v1/seo/redirects/` | `api_v1_seo_redirects_list` | `ordering`, `page`, `page_size`, `search`, `source_path` | 200 |
 | GET | `/api/v1/seo/redirects/{id}/` | `api_v1_seo_redirects_retrieve` | — | 200 |
+| GET | `/api/v1/seo/role-pages/` | `api_v1_seo_role_pages_list` | `ordering`, `page`, `page_size`, `role_name`, `search` | 200 |
+| GET | `/api/v1/seo/role-pages/{slug}/` | `api_v1_seo_role_pages_retrieve` | — | 200 |
+| GET | `/api/v1/seo/sitemap-entries/` | `api_v1_seo_sitemap_entries_retrieve` | — | 200 |
 | GET | `/api/v1/skill-gaps/` | `api_v1_skill_gaps_list` | `importance`, `job_match`, `ordering`, `page`, `page_size`, `search`, `status` | 200 |
 | GET | `/api/v1/skill-gaps/{id}/` | `api_v1_skill_gaps_retrieve` | — | 200 |
 | GET | `/api/v1/skills/` | `api_v1_skills_list` | `category`, `ordering`, `page`, `page_size`, `search` | 200 |
