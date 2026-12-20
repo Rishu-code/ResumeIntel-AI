@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { uploadResume } from "@/services/resumes-api";
 import { ApiError } from "@/types/api";
@@ -35,6 +35,11 @@ class FakeXHR {
     this.onabort?.();
   }
 }
+
+beforeEach(() => {
+  // Keep csrfToken() from making a real request: the cookie is always present in these tests.
+  document.cookie = "csrftoken=token-123; path=/";
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
