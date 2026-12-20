@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.career",
     "apps.resumes",
     "apps.skills",
+    "apps.knowledge",
     "apps.jobs",
     "apps.analysis",
     "apps.interviews",

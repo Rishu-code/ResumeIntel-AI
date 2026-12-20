@@ -227,6 +227,7 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | GET | `/api/v1/resumes/{id}/analysis/` | `api_v1_resumes_analysis_retrieve` | — | 200 |
 | POST | `/api/v1/resumes/{id}/analyze/` | `api_v1_resumes_analyze_create` | — | 200 |
 | GET | `/api/v1/resumes/{id}/compare/` | `api_v1_resumes_compare_retrieve` | — | 200 |
+| GET | `/api/v1/resumes/{id}/evidence/` | `api_v1_resumes_evidence_retrieve` | — | 200 |
 | GET | `/api/v1/resumes/{id}/heatmap/` | `api_v1_resumes_heatmap_retrieve` | — | 200 |
 | GET | `/api/v1/resumes/{id}/issues/` | `api_v1_resumes_issues_list` | `page`, `page_size` | 200 |
 | POST | `/api/v1/resumes/{id}/parse/` | `api_v1_resumes_parse_create` | — | 202 |
@@ -235,6 +236,7 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | GET | `/api/v1/resumes/{id}/reports/` | `api_v1_resumes_reports_list` | — | 200 |
 | POST | `/api/v1/resumes/{id}/reports/` | `api_v1_resumes_reports_create` | — | 200 |
 | GET | `/api/v1/resumes/{id}/scores/` | `api_v1_resumes_scores_retrieve` | — | 200 |
+| GET | `/api/v1/resumes/{id}/twin/` | `api_v1_resumes_twin_retrieve` | — | 200 |
 | GET | `/api/v1/resumes/{id}/versions/` | `api_v1_resumes_versions_list` | `language`, `ordering`, `page`, `page_size`, `search` | 200 |
 | GET | `/api/v1/seo/pages/` | `api_v1_seo_pages_list` | `noindex`, `ordering`, `page`, `page_size`, `path`, `search` | 200 |
 | GET | `/api/v1/seo/pages/{id}/` | `api_v1_seo_pages_retrieve` | — | 200 |

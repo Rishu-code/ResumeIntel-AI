@@ -335,6 +335,42 @@ Still open:
 - Pipeline runs inside the request, not in Celery.
 - No browser end-to-end test was run.
 
+## Phase 11 — Digital twin, evidence checker and knowledge base (completed 2026-12-20, backend only)
+
+- [x] Resume Digital Twin (FR-901): `GET /api/v1/resumes/{id}/twin/` derives roles, bullets, skills,
+      education, certifications, projects and achievements from the latest version. Each item keeps
+      its line number. The export is validated against `TWIN_SCHEMA` (JSON Schema 2020-12). Nothing
+      is inferred beyond the text. The score is the deterministic engine score on the same text,
+      so it stays in sync with each new version.
+- [x] Evidence checker (FR-902): `GET /api/v1/resumes/{id}/evidence/` checks each experience,
+      project and achievement bullet for scope, metric, timeframe and outcome. Each flag names the
+      missing element and gives a suggestion that never contains a figure. Rules are in
+      `apps/analysis/evidence.py`.
+- [x] Evidence precision on a labelled set of 40 claims: 0.985 on the flags (65 correct, 1 false).
+      The labels were written by hand from the rule definitions, so this measures agreement with
+      those labels, not an independent study. The FR-902 target is 200 independently labelled
+      claims with precision of at least 0.8.
+- [x] Fix found while measuring: a bare year counted as a metric. Years are now timeframes.
+- [x] Knowledge base (FR-802), new `apps.knowledge` app: sources need a recorded licence before
+      ingest, stay draft until approved in the admin, and only approved chunks are retrieved.
+      Retrieval is keyword overlap, with no model. Evidence flags cite the source ID when an approved
+      source matches the element.
+- [x] No knowledge content is shipped. The knowledge base is empty until licensed sources are
+      ingested. Test sources are labelled as test fixtures.
+- [x] Tests: `test_digital_twin.py`, `test_evidence_checker.py`, `test_knowledge_base.py` (22 tests).
+      Full backend suite: 350 passed.
+
+Still open:
+- No frontend for the twin, the evidence checker or the knowledge base yet.
+- Twin edits: the twin is read-only and derives from versions. Editing a field in the twin and
+  rewriting the resume text is not built.
+- Pgvector embeddings are not used. Retrieval is keyword-based. Semantic retrieval needs pgvector
+  and an embedding model.
+- Grounded rewrite suggestions (FR-802 citation on rewrites): only the evidence flags cite
+  knowledge so far.
+- No independent labelled claim set of 200 for FR-902.
+- The Phase 3 items for FR-901 and FR-802 further down this file are partly covered by this phase.
+
 ## Phase 0 — Planning and validation
 
 ### Documentation

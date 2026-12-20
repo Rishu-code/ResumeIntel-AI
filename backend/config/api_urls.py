@@ -22,6 +22,7 @@ from apps.analysis.resume_views import (
     ResumeRecommendationsView,
     ResumeScoresView,
 )
+from apps.analysis.twin_views import ResumeEvidenceView, ResumeTwinView
 from apps.analysis.views import (
     AgentExecutionViewSet,
     ResumeAnalysisViewSet,
@@ -125,6 +126,8 @@ urlpatterns = [
         name="jobs-match-detail",
     ),
     path("jobs/compare/", JobCompareView.as_view(), name="jobs-compare"),
+    path("resumes/<uuid:pk>/twin/", ResumeTwinView.as_view(), name="resume-twin"),
+    path("resumes/<uuid:pk>/evidence/", ResumeEvidenceView.as_view(), name="resume-evidence"),
     path(
         "resumes/<uuid:pk>/agent-pipeline/",
         ResumePipelineView.as_view(),
