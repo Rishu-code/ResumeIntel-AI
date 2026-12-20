@@ -47,6 +47,14 @@ from apps.jobs.views import (
     SkillGapViewSet,
 )
 from apps.notifications.views import NotificationViewSet
+from apps.optimizer.views import (
+    ApplyRunView,
+    CompareRunView,
+    ExportVersionView,
+    RunDetailView,
+    RunListCreateView,
+    SuggestionDecisionView,
+)
 from apps.payments.views import PaymentViewSet
 from apps.portfolio.views import PortfolioAnalysisViewSet
 from apps.resumes.views import (
@@ -127,6 +135,20 @@ urlpatterns = [
     ),
     path("jobs/compare/", JobCompareView.as_view(), name="jobs-compare"),
     path("resumes/<uuid:pk>/twin/", ResumeTwinView.as_view(), name="resume-twin"),
+    path("optimizations/", RunListCreateView.as_view(), name="optimizations"),
+    path("optimizations/<uuid:pk>/", RunDetailView.as_view(), name="optimization-detail"),
+    path("optimizations/<uuid:pk>/apply/", ApplyRunView.as_view(), name="optimization-apply"),
+    path("optimizations/<uuid:pk>/compare/", CompareRunView.as_view(), name="optimization-compare"),
+    path(
+        "optimizations/suggestions/<uuid:pk>/",
+        SuggestionDecisionView.as_view(),
+        name="optimization-suggestion",
+    ),
+    path(
+        "resume-versions/<uuid:pk>/export/",
+        ExportVersionView.as_view(),
+        name="resume-version-export",
+    ),
     path("resumes/<uuid:pk>/evidence/", ResumeEvidenceView.as_view(), name="resume-evidence"),
     path(
         "resumes/<uuid:pk>/agent-pipeline/",

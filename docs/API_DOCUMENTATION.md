@@ -200,6 +200,12 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | GET | `/api/v1/notifications/` | `api_v1_notifications_list` | `kind`, `ordering`, `page`, `page_size`, `search` | 200 |
 | GET | `/api/v1/notifications/{id}/` | `api_v1_notifications_retrieve` | — | 200 |
 | PATCH | `/api/v1/notifications/{id}/` | `api_v1_notifications_partial_update` | — | 200 |
+| GET | `/api/v1/optimizations/` | `api_v1_optimizations_retrieve` | — | 200 |
+| POST | `/api/v1/optimizations/` | `api_v1_optimizations_create` | — | 201 |
+| PATCH | `/api/v1/optimizations/suggestions/{id}/` | `api_v1_optimizations_suggestions_partial_update` | — | 200 |
+| GET | `/api/v1/optimizations/{id}/` | `api_v1_optimizations_retrieve_2` | — | 200 |
+| POST | `/api/v1/optimizations/{id}/apply/` | `api_v1_optimizations_apply_create` | — | 201 |
+| GET | `/api/v1/optimizations/{id}/compare/` | `api_v1_optimizations_compare_retrieve` | — | 200 |
 | GET | `/api/v1/payments/` | `api_v1_payments_list` | `currency`, `ordering`, `page`, `page_size`, `search`, `status` | 200 |
 | GET | `/api/v1/payments/{id}/` | `api_v1_payments_retrieve` | — | 200 |
 | GET | `/api/v1/portfolio-analyses/` | `api_v1_portfolio_analyses_list` | `ordering`, `page`, `page_size`, `search`, `status` | 200 |
@@ -216,6 +222,7 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | GET | `/api/v1/resume-versions/` | `api_v1_resume_versions_list` | `ordering`, `page`, `page_size`, `resume`, `search`, `source` | 200 |
 | POST | `/api/v1/resume-versions/` | `api_v1_resume_versions_create` | — | 201 |
 | GET | `/api/v1/resume-versions/{id}/` | `api_v1_resume_versions_retrieve` | — | 200 |
+| GET | `/api/v1/resume-versions/{id}/export/` | `api_v1_resume_versions_export_retrieve` | — | 200 |
 | GET | `/api/v1/resumes/` | `api_v1_resumes_list` | `language`, `ordering`, `page`, `page_size`, `search` | 200 |
 | POST | `/api/v1/resumes/` | `api_v1_resumes_create` | — | 201 |
 | POST | `/api/v1/resumes/upload/` | `api_v1_resumes_upload_create` | — | 202 |

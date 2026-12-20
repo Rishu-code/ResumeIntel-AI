@@ -371,6 +371,27 @@ Still open:
 - No independent labelled claim set of 200 for FR-902.
 - The Phase 3 items for FR-901 and FR-802 further down this file are partly covered by this phase.
 
+## Phase 12 — Resume optimizer (completed 2026-12-20, backend only)
+
+- [x] Optimization runs (FR-501): `POST /api/v1/optimizations/` creates a run for a chosen
+      `resume_version` via the Phase 10 pipeline (`POST /api/v1/optimizations/`). Each rewrite becomes a suggestion with
+      its critic verdict. Runs are stored in `apps.optimizer` with pipeline version and methodology.
+- [x] Decision gate (FR-502): each suggestion is `pending`, `accepted`, `edited` or `rejected`.
+      Rejected pairs for the same version are not shown again. Suggestions the critic rejected cannot
+      be accepted. Suggestions that introduce new facts need explicit confirmation.
+- [x] Apply (FR-503): `POST optimizations/{id}/apply/` writes accepted or edited text as a new
+      version (source `rewrite_accepted`). Each replaced line keeps its bullet marker. Lines that no
+      longer match the text are reported as unmatched, not guessed.
+- [x] Compare: `GET optimizations/{id}/compare/` shows a diff and before/after scores from the
+      deterministic engine. No model produces a score.
+- [x] Export: `GET resume-versions/{id}/export/?file_format=txt|docx`. The query parameter is
+      `file_format` because DRF reads `format` for content negotiation.
+- [x] Responses are `Cache-Control: private, no-store`.
+- [x] Tests: `test_optimizer.py` (17 tests).
+- [ ] Builder (the second half of the Phase 12 spec) is not built.
+- [ ] FR-601 version trend (last 10 versions) is not built.
+- [ ] Frontend for the optimizer is not built.
+
 ## Phase 0 — Planning and validation
 
 ### Documentation
