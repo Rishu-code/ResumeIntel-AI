@@ -38,7 +38,12 @@ from apps.interviews.views import (
     InterviewQuestionViewSet,
     InterviewSessionViewSet,
 )
-from apps.jobs.views import JobDescriptionViewSet, JobMatchViewSet, SkillGapViewSet
+from apps.jobs.views import (
+    JobCompareView,
+    JobDescriptionViewSet,
+    JobMatchViewSet,
+    SkillGapViewSet,
+)
 from apps.notifications.views import NotificationViewSet
 from apps.payments.views import PaymentViewSet
 from apps.portfolio.views import PortfolioAnalysisViewSet
@@ -97,6 +102,35 @@ urlpatterns = [
         name="guest-analysis-detail",
     ),
     path("career/profile/", CareerProfileView.as_view(), name="career-profile"),
+    # Job matching paths from the product spec. They reuse the job and match viewsets.
+    path(
+        "jobs/",
+        JobDescriptionViewSet.as_view({"get": "list", "post": "create"}),
+        name="jobs-list",
+    ),
+    path(
+        "jobs/match/",
+        JobMatchViewSet.as_view({"post": "create"}),
+        name="jobs-match",
+    ),
+    path(
+        "jobs/matches/",
+        JobMatchViewSet.as_view({"get": "list"}),
+        name="jobs-matches",
+    ),
+    path(
+        "jobs/matches/<uuid:pk>/",
+        JobMatchViewSet.as_view({"get": "retrieve"}),
+        name="jobs-match-detail",
+    ),
+    path("jobs/compare/", JobCompareView.as_view(), name="jobs-compare"),
+    path(
+        "jobs/<uuid:pk>/",
+        JobDescriptionViewSet.as_view(
+            {"get": "retrieve", "patch": "partial_update", "delete": "destroy"}
+        ),
+        name="jobs-detail",
+    ),
     path("resumes/<uuid:pk>/analyze/", ResumeAnalyzeView.as_view(), name="resume-analyze"),
     path("resumes/<uuid:pk>/reports/", ResumeReportsView.as_view(), name="resume-reports"),
     path("resumes/<uuid:pk>/heatmap/", ResumeHeatmapView.as_view(), name="resume-heatmap"),

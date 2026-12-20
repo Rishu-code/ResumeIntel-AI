@@ -10,7 +10,7 @@ export interface DashboardNavItem {
 export const dashboardNav: DashboardNavItem[] = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
   { label: "Resumes", href: "/dashboard/resumes", icon: FileText },
-  { label: "Job matches", icon: Target },
+  { label: "Job matches", href: "/dashboard/jobs", icon: Target },
   { label: "Skill gaps", icon: Gauge },
   { label: "Progress", icon: BarChart3 },
   { label: "Settings", icon: Settings },

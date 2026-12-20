@@ -76,6 +76,8 @@ class JobMatchSerializer(serializers.ModelSerializer):
             "score",
             "matched_terms",
             "missing_terms",
+            "rubric_version",
+            "result",
             "created_at",
             "updated_at",
         ]
@@ -85,9 +87,21 @@ class JobMatchSerializer(serializers.ModelSerializer):
             "score",
             "matched_terms",
             "missing_terms",
+            "rubric_version",
+            "result",
             "created_at",
             "updated_at",
         ]
+
+
+class JobCompareRequestSerializer(serializers.Serializer):
+    job_ids = serializers.ListField(child=serializers.UUIDField(), min_length=2, max_length=10)
+    resume_version = OwnedPrimaryKeyRelatedField(model=ResumeVersion, scope=_versions_for)
+
+    def validate_job_ids(self, value: list[Any]) -> list[Any]:
+        if len(set(value)) != len(value):
+            raise serializers.ValidationError("Each job appears once.")
+        return value
 
 
 class SkillGapSerializer(serializers.ModelSerializer):

@@ -76,6 +76,8 @@ class JobMatch(TimeStampedModel):
     )
     matched_terms = models.JSONField(default=list, blank=True)
     missing_terms = models.JSONField(default=list, blank=True)
+    rubric_version = models.CharField(max_length=16, blank=True)
+    result = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

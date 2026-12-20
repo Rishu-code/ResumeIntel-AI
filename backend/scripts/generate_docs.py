@@ -449,7 +449,9 @@ def build_api_documentation(schema: dict) -> str:
         "(status `queued`). No score, issue or recommendation is generated yet, so the "
         "analysis engine is not implemented. Scores appear only once the engine "
         "writes them.",
-        "- **Job matching:** `POST /api/v1/job-matches/` queues a match the same way.",
+        "- **Job matching:** `POST /api/v1/jobs/match/` scores a saved job against a resume "
+        "version with fixed rules and stores the evidence. "
+        "`POST /api/v1/jobs/compare/` ranks several jobs.",
         "- **GitHub analysis:** disabled by `FEATURE_GITHUB_ANALYSIS = False`. Creating one "
         "returns `permission_denied`. Enabling it needs legal sign-off on the consent text "
         "(`GITHUB_CONSENT_VERSION`).",

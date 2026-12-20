@@ -74,7 +74,7 @@ Throttled requests return status 429 with the code `rate_limited`. Test settings
 ## Feature state
 
 - **Resume analysis:** `POST /api/v1/analyses/` only queues a `ResumeAnalysis` (status `queued`). No score, issue or recommendation is generated yet, so the analysis engine is not implemented. Scores appear only once the engine writes them.
-- **Job matching:** `POST /api/v1/job-matches/` queues a match the same way.
+- **Job matching:** `POST /api/v1/jobs/match/` scores a saved job against a resume version with fixed rules and stores the evidence. `POST /api/v1/jobs/compare/` ranks several jobs.
 - **GitHub analysis:** disabled by `FEATURE_GITHUB_ANALYSIS = False`. Creating one returns `permission_denied`. Enabling it needs legal sign-off on the consent text (`GITHUB_CONSENT_VERSION`).
 - **Guest analysis:** `POST /api/v1/guest/analyses/` accepts resume text without an account. It is limited per browser and per address per day, and the text is deleted after 24 hours. Results stay `queued` until the analysis engine exists.
 - **Billing:** `subscriptions` and `payments` are read-only in the API. Plan limits are recorded (`UsageRecord`) but not enforced yet.
@@ -188,6 +188,15 @@ Generated from the OpenAPI schema. Query parameters are the filter, search, orde
 | GET | `/api/v1/job-matches/` | `api_v1_job_matches_list` | `job`, `ordering`, `page`, `page_size`, `resume_version`, `search`, `status` | 200 |
 | POST | `/api/v1/job-matches/` | `api_v1_job_matches_create` | — | 201 |
 | GET | `/api/v1/job-matches/{id}/` | `api_v1_job_matches_retrieve` | — | 200 |
+| GET | `/api/v1/jobs/` | `api_v1_jobs_list` | `company`, `ordering`, `page`, `page_size`, `search` | 200 |
+| POST | `/api/v1/jobs/` | `api_v1_jobs_create` | — | 201 |
+| POST | `/api/v1/jobs/compare/` | `api_v1_jobs_compare_create` | — | 201 |
+| POST | `/api/v1/jobs/match/` | `api_v1_jobs_match_create` | — | 201 |
+| GET | `/api/v1/jobs/matches/` | `api_v1_jobs_matches_list` | `job`, `ordering`, `page`, `page_size`, `resume_version`, `search`, `status` | 200 |
+| GET | `/api/v1/jobs/matches/{id}/` | `api_v1_jobs_matches_retrieve` | — | 200 |
+| GET | `/api/v1/jobs/{id}/` | `api_v1_jobs_retrieve` | — | 200 |
+| PATCH | `/api/v1/jobs/{id}/` | `api_v1_jobs_partial_update` | — | 200 |
+| DELETE | `/api/v1/jobs/{id}/` | `api_v1_jobs_destroy` | — | 204 |
 | GET | `/api/v1/notifications/` | `api_v1_notifications_list` | `kind`, `ordering`, `page`, `page_size`, `search` | 200 |
 | GET | `/api/v1/notifications/{id}/` | `api_v1_notifications_retrieve` | — | 200 |
 | PATCH | `/api/v1/notifications/{id}/` | `api_v1_notifications_partial_update` | — | 200 |

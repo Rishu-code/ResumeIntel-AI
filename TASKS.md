@@ -262,6 +262,41 @@ Still open:
 - Dashboard analytics aggregate in Python; move to database aggregation as history grows.
 - No browser end-to-end test was run.
 
+## Phase 9 — Job description matching (completed 2026-12-20, no embeddings yet)
+
+- [x] Deterministic hybrid matcher in `backend/apps/jobs/matching/`: fixed skill taxonomy with
+      aliases and transferable groups (`taxonomy.py`), requirement extraction that keeps the source
+      line for every item (`job_profile.py`), and scoring rules (`matcher.py`). No LLM is used.
+- [x] Score components: technical skills (required weight 2, preferred 1, transferable credit 0.5),
+      experience, education, keyword coverage and project relevance. Components with no evidence
+      in the job description or resume are left out and the weights are renormalised. A job with no
+      readable requirements gets no score.
+- [x] Evidence matrix per requirement: resume evidence line, status (met, transferable, missing,
+      uncertain), confidence, explanation and recommended action. Unknown years or degrees are
+      "uncertain", never assumed.
+- [x] Missing required and preferred skills, missing certifications, transferable skills,
+      uncertain requirements and improvement suggestions. Suggestions say not to claim anything
+      the candidate has not done.
+- [x] `JobMatch` stores `result` (JSON) and `rubric_version` (migration `jobs.0002_matching_engine`).
+      Re-running a match replaces the row for that job and resume version.
+- [x] Endpoints: `/api/v1/jobs/` (list and create), `/jobs/{id}/` (get, patch, delete),
+      `POST /jobs/match/`, `GET /jobs/matches/`, `GET /jobs/matches/{id}/` and `POST /jobs/compare/`
+      (2 to 10 jobs, ranked best first). `/job-descriptions/` and `/job-matches/` still work.
+- [x] Tests: `backend/tests/test_job_matching.py` (16 tests: extraction, scoring, evidence,
+      determinism, ownership and anonymous access). Full backend suite: 306 passed.
+- [x] Frontend: `/dashboard/jobs` (paste a job, pick a resume version, match, compare, delete),
+      `/dashboard/jobs/matches/[id]` (linkable match page), responsive evidence table with a
+      status filter, score shown as an estimate with the disclaimer. Nav enabled. 88 vitest tests pass.
+
+Still open:
+- Semantic similarity (Sentence Transformers and pgvector) is not installed. `methodology` reports
+  `semantic_similarity: not_enabled`. Add it as an optional component later, off by default.
+- Job description file upload (PDF or DOCX) is not supported; paste only.
+- `SkillGap` rows are not written yet. The gaps are in `JobMatch.result`.
+- Synonym and taxonomy coverage is a fixed list and needs review with real job descriptions.
+- Matching runs in the request, not in Celery. Large batches will need the task queue.
+- No browser end-to-end test was run.
+
 ## Phase 0 — Planning and validation
 
 ### Documentation

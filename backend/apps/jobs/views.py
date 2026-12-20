@@ -3,14 +3,23 @@ from __future__ import annotations
 from typing import Any
 
 from django.db.models import QuerySet
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
+from rest_framework import status
+from rest_framework.exceptions import ValidationError
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle, UserRateThrottle
+from rest_framework.views import APIView
 
 from apps.jobs.models import JobDescription, JobMatch, SkillGap
 from apps.jobs.serializers import (
+    JobCompareRequestSerializer,
     JobDescriptionSerializer,
     JobMatchSerializer,
     SkillGapSerializer,
 )
-from apps.jobs.services import create_job_description, queue_job_match
+from apps.jobs.services import compare_jobs, create_job_description, run_job_match
 from core.viewsets import OwnedCreateListViewSet, OwnedModelViewSet, OwnedReadOnlyViewSet
 
 
@@ -61,13 +70,40 @@ class JobMatchViewSet(OwnedCreateListViewSet):
             return base.none()
         return base.filter(owner=user)
 
+    throttle_classes = [UserRateThrottle, ScopedRateThrottle]
+    throttle_scope = "analysis"
+
     def perform_create(self, serializer: Any) -> None:
         data = serializer.validated_data
-        serializer.instance = queue_job_match(
+        serializer.instance = run_job_match(
             owner=self.request.user,
             job=data["job"],
             resume_version=data["resume_version"],
         )
+
+
+class JobCompareView(APIView):
+    """Scores several saved jobs against one resume version and ranks them, best first."""
+
+    throttle_classes = [UserRateThrottle, ScopedRateThrottle]
+    throttle_scope = "analysis"
+
+    @extend_schema(request=JobCompareRequestSerializer, responses={201: OpenApiTypes.OBJECT})
+    def post(self, request: Request) -> Response:
+        serializer = JobCompareRequestSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        ids = serializer.validated_data["job_ids"]
+        jobs = list(JobDescription.objects.filter(owner=request.user, pk__in=ids))
+        if len(jobs) != len(ids):
+            raise ValidationError({"job_ids": ["One or more jobs were not found."]})
+        by_id = {job.pk: job for job in jobs}
+        ordered = [by_id[pk] for pk in ids]
+        rows = compare_jobs(
+            owner=request.user,
+            jobs=ordered,
+            resume_version=serializer.validated_data["resume_version"],
+        )
+        return Response({"rows": rows, "count": len(rows)}, status=status.HTTP_201_CREATED)
 
 
 class SkillGapViewSet(OwnedReadOnlyViewSet):

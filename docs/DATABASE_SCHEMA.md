@@ -449,6 +449,8 @@ Primary key: UUID (`id`). Table: `jobs_jobmatch`.
 | `score` | PositiveSmallIntegerField | nullable; optional; validators: MaxValueValidator, MinValueValidator |
 | `matched_terms` | JSONField | optional |
 | `missing_terms` | JSONField | optional |
+| `rubric_version` | CharField | max 16; optional; validators: MaxLengthValidator |
+| `result` | JSONField | optional |
 
 Constraints and indexes:
 
