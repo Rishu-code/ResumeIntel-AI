@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { PageHeader, Section } from "@/components/layout/page-shell";
+import { FirstScoreForm } from "@/components/marketing/first-score-form";
 import { jsonLdScript } from "@/services/seo-api";
 import type { RolePage } from "@/types/seo";
 
@@ -24,14 +23,11 @@ export function RolePageView({ page }: { page: RolePage }) {
       <PageHeader crumbs={crumbs} title={page.h1} lead={page.intro} />
       <div className="mt-10 grid max-w-3xl gap-8">
         <Section heading="Check your resume" className="py-0">
-          <p className="text-muted-foreground">
-            Run the first check without signing up. The result is an estimate from fixed checks, not
-            an ATS system&apos;s result.{" "}
-            <Link className="underline" href="/resume-analyzer">
-              Open the resume analyzer
-            </Link>
-            .
+          <p className="text-muted-foreground mb-6">
+            Paste your resume for a first estimate. No account is needed. The result is an estimate
+            from fixed checks, not an ATS system&apos;s result.
           </p>
+          <FirstScoreForm />
         </Section>
         <Section heading="Frequently asked questions" className="py-0">
           <dl className="flex flex-col gap-6">

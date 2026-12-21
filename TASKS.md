@@ -476,9 +476,25 @@ are not built in this phase.
       JSON-LD (`components/marketing/role-page-view.tsx`, `services/seo-api.ts`).
 - [x] Frontend tests: `role-pages.test.tsx` (7 tests). Vitest 95 passing; lint, typecheck, format
       and `npm run build` pass; the route is built as dynamic.
-- [ ] Lighthouse SEO scores for pilot role pages are not measured. No pilot pages exist yet, and
-      no browser run was done in this phase.
-- [ ] Pilot role page content (FAQs, descriptions) is not written. Staff add it in the admin.
+- [x] Pilot role pages (drafts, not published): `seo/content/pilot_role_pages.json` holds
+      software-engineer and data-analyst, each with 4 FAQs grounded only in repo facts (the eight
+      scoring categories, the locked features, the disclaimer, the 24-hour guest data window).
+      Loader: `manage.py load_pilot_role_pages` (creates or updates drafts only; never overwrites a
+      published page). Tests: `test_pilot_role_pages.py` (7 tests).
+- [x] Browser check on localhost: both pages render title, H1, intro, FAQ and the first-score form.
+      A sample submission returns the estimate, coverage, issue count, top two issues and locked
+      features with no console errors.
+- [x] Lighthouse (mobile, production build, Lighthouse 12.8.2). software-engineer: performance 92
+      and 92, accessibility 100, best practices 100, SEO 100 and 100. data-analyst: performance 81
+      and 94, accessibility 100, best practices 100, SEO 91 once and 100 on the next two runs. The
+      SEO 91 run was not reproduced and its cause is not known. Performance varies between runs.
+- [x] First-score API timing: 0.05 to 0.10 s over 5 runs (target under 15 s p95).
+- [ ] Before go-live (needs a decision): (a) schedule `purge_expired_data --execute`; nothing in the
+      repo runs it yet, and the 24-hour guest text promise depends on it. (b) The role page fetch
+      caches for 3600 s, so an unpublished page stays live for up to an hour. Lower `revalidate` or
+      add on-demand revalidation. (c) Set `NEXT_PUBLIC_SITE_URL` to the real domain; the canonical
+      URL currently defaults to localhost. (d) Staff review the pilot pages and publish them in the
+      admin. They stay drafts until approved.
 
 ## Phase 0 — Planning and validation
 

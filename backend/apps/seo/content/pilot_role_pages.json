@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "software-engineer",
+    "path": "/resume-checker/software-engineer",
+    "role_name": "Software engineer",
+    "title": "Software engineer resume checker",
+    "h1": "Software engineer resume checker",
+    "meta_description": "Get a free first estimate of a software engineer resume across eight checks. No sign-up needed. Estimates only, not an ATS result.",
+    "intro": "Paste your resume to get a first estimate across eight checks: ATS compatibility, skills, experience, keywords, achievements, formatting, grammar and completeness. The first check needs no account.",
+    "faq": [
+      {
+        "question": "Is the first check free?",
+        "answer": "Yes. The first check needs no account. It shows an overall estimate, a confidence level, the number of issues found and the two most important issue messages."
+      },
+      {
+        "question": "What does the check look at?",
+        "answer": "Eight areas: ATS compatibility, skills, experience, keywords, achievements, formatting, grammar and completeness. The same checks run for every role, and the check does not use a job description."
+      },
+      {
+        "question": "Is this score the same as an ATS result?",
+        "answer": "No. The score is an estimate from fixed checks on the text you paste. It is not a result from any applicant tracking system, and it does not predict whether you will get an interview."
+      },
+      {
+        "question": "What happens to the text I paste?",
+        "answer": "Text from a first check is kept for up to 24 hours so the result can be shown, then deleted by our cleanup process. The full issue list, rewrite suggestions and saved history need an account."
+      }
+    ]
+  },
+  {
+    "slug": "data-analyst",
+    "path": "/resume-checker/data-analyst",
+    "role_name": "Data analyst",
+    "title": "Data analyst resume checker",
+    "h1": "Data analyst resume checker",
+    "meta_description": "Get a free first estimate of a data analyst resume across eight checks. No sign-up needed. Estimates only, not an ATS result.",
+    "intro": "Paste your resume to get a first estimate across eight checks: ATS compatibility, skills, experience, keywords, achievements, formatting, grammar and completeness. The first check needs no account.",
+    "faq": [
+      {
+        "question": "Is the first check free?",
+        "answer": "Yes. The first check needs no account. It shows an overall estimate, a confidence level, the number of issues found and the two most important issue messages."
+      },
+      {
+        "question": "What does the check look at?",
+        "answer": "Eight areas: ATS compatibility, skills, experience, keywords, achievements, formatting, grammar and completeness. The same checks run for every role, and the check does not use a job description."
+      },
+      {
+        "question": "Is this score the same as an ATS result?",
+        "answer": "No. The score is an estimate from fixed checks on the text you paste. It is not a result from any applicant tracking system, and it does not predict whether you will get an interview."
+      },
+      {
+        "question": "What happens to the text I paste?",
+        "answer": "Text from a first check is kept for up to 24 hours so the result can be shown, then deleted by our cleanup process. The full issue list, rewrite suggestions and saved history need an account."
+      }
+    ]
+  }
+]
