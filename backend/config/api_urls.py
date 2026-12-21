@@ -52,6 +52,7 @@ from apps.jobs.views import (
     JobMatchViewSet,
     SkillGapViewSet,
 )
+from apps.knowledge.views import KnowledgeSearchView, KnowledgeSourceListView
 from apps.notifications.views import NotificationViewSet
 from apps.optimizer.views import (
     ApplyRunView,
@@ -119,6 +120,8 @@ urlpatterns = [
         GuestAnalysisDetailView.as_view(),
         name="guest-analysis-detail",
     ),
+    path("knowledge/sources/", KnowledgeSourceListView.as_view(), name="knowledge-sources"),
+    path("knowledge/search/", KnowledgeSearchView.as_view(), name="knowledge-search"),
     path("career/profile/", CareerProfileView.as_view(), name="career-profile"),
     path("seo/sitemap-entries/", SitemapEntriesView.as_view(), name="seo-sitemap-entries"),
     path("career/goals/<uuid:pk>/cycles/", GoalCycleView.as_view(), name="career-goal-cycles"),
