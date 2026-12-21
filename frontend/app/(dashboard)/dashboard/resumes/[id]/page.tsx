@@ -4,6 +4,10 @@ import { notFound, redirect } from "next/navigation";
 import { AnalysisPanel } from "@/features/analysis/analysis-panel";
 import { ResumeHeatmap } from "@/features/analysis/resume-heatmap";
 import { VersionCompare } from "@/features/analysis/version-compare";
+import { EvidencePanel } from "@/features/intelligence/evidence-panel";
+import { PipelinePanel } from "@/features/intelligence/pipeline-panel";
+import { TwinPanel } from "@/features/intelligence/twin-panel";
+import { OptimizerPanel } from "@/features/optimizer/optimizer-panel";
 import { ResumePreview } from "@/features/resumes/resume-preview";
 import { getServerAccount } from "@/lib/server-auth";
 
@@ -29,6 +33,10 @@ export default async function ResumeDetailPage({ params }: { params: Params }) {
     <div className="mx-auto flex max-w-6xl flex-col gap-10">
       <ResumePreview resumeId={id} />
       <AnalysisPanel resumeId={id} />
+      <TwinPanel resumeId={id} />
+      <EvidencePanel resumeId={id} />
+      <PipelinePanel resumeId={id} />
+      <OptimizerPanel resumeId={id} />
       <ResumeHeatmap resumeId={id} />
       <VersionCompare resumeId={id} />
     </div>

@@ -13,6 +13,10 @@ export function Textarea({ className, ...props }: React.ComponentProps<"textarea
   return <textarea className={cn(fieldBase, "min-h-24", className)} {...props} />;
 }
 
+export function Select({ className, ...props }: React.ComponentProps<"select">) {
+  return <select className={cn(fieldBase, "h-10", className)} {...props} />;
+}
+
 export function Label({ className, ...props }: React.ComponentProps<"label">) {
   return <label className={cn("text-foreground text-sm font-medium", className)} {...props} />;
 }

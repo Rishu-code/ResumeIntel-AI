@@ -297,7 +297,7 @@ Still open:
 - Matching runs in the request, not in Celery. Large batches will need the task queue.
 - No browser end-to-end test was run.
 
-## Phase 10 — Multi-agent LangGraph resume pipeline (completed 2026-12-20, backend only)
+## Phase 10 — Multi-agent LangGraph resume pipeline (completed 2026-12-20; backend and frontend panels)
 
 - [x] LangGraph pipeline in `backend/ai/graphs/resume_pipeline.py` (FR-801, FR-906): parse, ats,
       match (only with a target job), rewrite, critic, finalize. Dependencies are injected, so the
@@ -325,7 +325,7 @@ Still open:
 - [x] Tests: `backend/tests/test_agent_pipeline.py` (22 tests). Full backend suite: 328 passed.
 
 Still open:
-- Frontend panel for the pipeline (suggestions with accept, edit, reject per FR-502) is not built.
+- [x] Frontend: pipeline panel on the resume page (`features/intelligence/pipeline-panel.tsx`). Suggestions are reviewed in the optimizer panel (accept, edit, reject per FR-502).
 - Accept, edit and reject are not stored. The endpoint returns suggestions and does not persist
   them. This needs a model and a decision endpoint.
 - The live Gemini proposer has no test against the real model (no key in this environment). The
@@ -335,7 +335,7 @@ Still open:
 - Pipeline runs inside the request, not in Celery.
 - No browser end-to-end test was run.
 
-## Phase 11 — Digital twin, evidence checker and knowledge base (completed 2026-12-20, backend only)
+## Phase 11 — Digital twin, evidence checker and knowledge base (completed 2026-12-20; backend and frontend panels)
 
 - [x] Resume Digital Twin (FR-901): `GET /api/v1/resumes/{id}/twin/` derives roles, bullets, skills,
       education, certifications, projects and achievements from the latest version. Each item keeps
@@ -361,7 +361,7 @@ Still open:
       Full backend suite: 350 passed.
 
 Still open:
-- No frontend for the twin, the evidence checker or the knowledge base yet.
+- [x] Frontend: twin and evidence panels on the resume page. The knowledge base has no API route yet, so it has no frontend.
 - Twin edits: the twin is read-only and derives from versions. Editing a field in the twin and
   rewriting the resume text is not built.
 - Pgvector embeddings are not used. Retrieval is keyword-based. Semantic retrieval needs pgvector
@@ -371,7 +371,7 @@ Still open:
 - No independent labelled claim set of 200 for FR-902.
 - The Phase 3 items for FR-901 and FR-802 further down this file are partly covered by this phase.
 
-## Phase 12 — Resume optimizer (completed 2026-12-20, backend only)
+## Phase 12 — Resume optimizer (completed 2026-12-20; backend and frontend panels)
 
 - [x] Optimization runs (FR-501): `POST /api/v1/optimizations/` creates a run for a chosen
       `resume_version` via the Phase 10 pipeline (`POST /api/v1/optimizations/`). Each rewrite becomes a suggestion with
@@ -390,9 +390,9 @@ Still open:
 - [x] Tests: `test_optimizer.py` (17 tests).
 - [ ] Builder (the second half of the Phase 12 spec) is not built.
 - [ ] FR-601 version trend (last 10 versions) is not built.
-- [ ] Frontend for the optimizer is not built.
+- [x] Frontend: optimizer panel on the resume page (accept, edit, reject, compare, apply, export).
 
-## Phase 13 — Career intelligence (completed 2026-12-20, backend only)
+## Phase 13 — Career intelligence (completed 2026-12-20; backend and frontend panels)
 
 - [x] Roadmap generation (FR-904): `POST /api/v1/career/roadmaps/{id}/generate/` with a job match
       adds one milestone per missing required skill, then preferred skill. Repeat calls add nothing.
@@ -409,9 +409,9 @@ Still open:
 - [x] Tests: `test_career_intelligence.py` (20 tests). Backend suite 387 passing.
 - [ ] No learning resources are shipped. Roadmap steps say so until staff add verified links.
 - [ ] GitHub consistency (FR-905) is not built. It needs legal sign-off first.
-- [ ] Frontend for roadmaps and the goal progress view is not built.
+- [x] Frontend: career workspace at `/dashboard/career` (profile, roadmaps, milestones, goals, progress).
 
-## Phase 14 — Mock interviews (completed 2026-12-20, backend only)
+## Phase 14 — Mock interviews (completed 2026-12-20; backend and frontend panels)
 
 - [x] Question plans: `POST /api/v1/interview-sessions/{id}/generate-questions/` (1 to 12 questions,
       default 8, once per session). Questions come from the job's required and preferred skills
@@ -429,9 +429,9 @@ Still open:
 - [x] Tests: `test_mock_interviews.py` (12 tests). Backend suite 399 passing.
 - [ ] Voice answers and speech-to-text are not built. Answers are typed.
 - [ ] Model-written questions or feedback are not used. Adding them would need an evaluation set.
-- [ ] Frontend for mock interviews is not built.
+- [x] Frontend: mock interview workspace at `/dashboard/interviews`.
 
-## Phase 15 — Advanced tools: cover letters (completed 2026-12-20, backend only)
+## Phase 15 — Advanced tools: cover letters (completed 2026-12-20; backend and frontend panels)
 
 Scope chosen by the user: cover letters only. Portfolio analysis, the chatbot and GitHub analysis
 are not built in this phase.
@@ -449,7 +449,7 @@ are not built in this phase.
 - [ ] Portfolio analysis (`portfolio` app): not built. Needs SSRF limits on fetched URLs.
 - [ ] Chatbot replies (`chatbot` app): not built. Needs a model key and a grounding spec.
 - [ ] GitHub analysis: flag off. Needs legal sign-off (R-12).
-- [ ] Frontend for cover letters is not built.
+- [x] Frontend: cover letter workspace at `/dashboard/cover-letters`.
 
 ## Phase 16 — SEO and CMS (completed 2026-12-20; backend and role page frontend)
 

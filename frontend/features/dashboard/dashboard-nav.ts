@@ -1,4 +1,14 @@
-import { BarChart3, FileText, Gauge, LayoutDashboard, Settings, Target } from "lucide-react";
+import {
+  BarChart3,
+  Briefcase,
+  FileText,
+  Gauge,
+  LayoutDashboard,
+  Mail,
+  Mic,
+  Settings,
+  Target,
+} from "lucide-react";
 
 export interface DashboardNavItem {
   label: string;
@@ -11,6 +21,9 @@ export const dashboardNav: DashboardNavItem[] = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
   { label: "Resumes", href: "/dashboard/resumes", icon: FileText },
   { label: "Job matches", href: "/dashboard/jobs", icon: Target },
+  { label: "Career", href: "/dashboard/career", icon: Briefcase },
+  { label: "Mock interviews", href: "/dashboard/interviews", icon: Mic },
+  { label: "Cover letters", href: "/dashboard/cover-letters", icon: Mail },
   { label: "Skill gaps", icon: Gauge },
   { label: "Progress", icon: BarChart3 },
   { label: "Settings", icon: Settings },
