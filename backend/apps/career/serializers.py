@@ -89,6 +89,11 @@ class RoadmapMilestoneSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
 
+    def get_validators(self) -> list[Any]:
+        # DRF would add a unique-together validator that needs `position`. The position is
+        # optional (the view fills it in), so uniqueness is checked in validate() instead.
+        return []
+
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         roadmap = attrs.get("roadmap", getattr(self.instance, "roadmap", None))
         position = attrs.get("position")

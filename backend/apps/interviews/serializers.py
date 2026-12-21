@@ -92,8 +92,21 @@ class InterviewAnswerSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "word_count", "created_at"]
 
 
+def _lines(text: str) -> list[str]:
+    """The model stores one item per line. The API returns a list, as the frontend expects."""
+    return [line for line in text.splitlines() if line.strip()]
+
+
 class InterviewFeedbackSerializer(serializers.ModelSerializer):
     answer = serializers.UUIDField(source="answer_id", read_only=True)
+    strengths = serializers.SerializerMethodField()
+    improvements = serializers.SerializerMethodField()
+
+    def get_strengths(self, obj: InterviewFeedback) -> list[str]:
+        return _lines(obj.strengths)
+
+    def get_improvements(self, obj: InterviewFeedback) -> list[str]:
+        return _lines(obj.improvements)
 
     class Meta:
         model = InterviewFeedback

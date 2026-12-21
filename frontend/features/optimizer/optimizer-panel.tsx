@@ -219,7 +219,8 @@ function RunDetail({
     <div className="flex flex-col gap-6">
       {suggestions.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          This run has no suggestions. The resume passed the checks as it is.
+          This run kept no suggestions. Rewrites that failed the safety checks are not shown, so the
+          resume stays as it is.
         </p>
       ) : (
         <ul className="flex flex-col gap-4">

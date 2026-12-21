@@ -212,3 +212,20 @@ def test_feedback_is_read_only_through_the_api(
     assert (
         client_a.post(f"{API}/interview-feedback/", {"score": 10}, format="json").status_code == 405
     )
+
+
+def test_feedback_api_returns_strengths_and_improvements_as_lists() -> None:
+    # Browser check: the API returned plain text and the feedback view crashed on `.map`.
+    from apps.interviews.models import InterviewFeedback
+    from apps.interviews.serializers import InterviewFeedbackSerializer
+
+    feedback = InterviewFeedback(
+        score=6,
+        strengths="Clear structure.\nRelevant to the question.",
+        improvements="Add a result.",
+        breakdown={},
+        rubric_version="1.0.0",
+    )
+    data = InterviewFeedbackSerializer(feedback).data
+    assert data["strengths"] == ["Clear structure.", "Relevant to the question."]
+    assert data["improvements"] == ["Add a result."]

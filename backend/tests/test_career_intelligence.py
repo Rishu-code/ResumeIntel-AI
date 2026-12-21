@@ -333,3 +333,28 @@ def test_the_weekly_link_command_reports_counts() -> None:
     out = StringIO()
     call_command("check_learning_links", stdout=out)
     assert out.getvalue().strip().startswith("checked=0 verified=0 broken=0 unverified=0")
+
+
+# ---------- milestone create without a position (browser check regression) ----------
+
+
+def test_a_milestone_without_a_position_gets_the_next_one(client_a: APIClient, user_a: Any) -> None:
+    roadmap = CareerRoadmap.objects.create(owner=user_a, title="Plan", target_role="Engineer")
+    for title in ("First step", "Second step"):
+        response = client_a.post(
+            f"{API}/career/milestones/",
+            {"roadmap": str(roadmap.pk), "title": title},
+            format="json",
+        )
+        assert response.status_code == 201, response.content
+    positions = list(roadmap.milestones.order_by("position").values_list("position", flat=True))
+    assert positions == [1, 2]
+
+
+def test_a_repeated_explicit_position_is_refused(client_a: APIClient, user_a: Any) -> None:
+    roadmap = CareerRoadmap.objects.create(owner=user_a, title="Plan", target_role="Engineer")
+    body = {"roadmap": str(roadmap.pk), "title": "Taken", "position": 1}
+    assert client_a.post(f"{API}/career/milestones/", body, format="json").status_code == 201
+    again = client_a.post(f"{API}/career/milestones/", {**body, "title": "Clash"}, format="json")
+    assert again.status_code == 400
+    assert roadmap.milestones.count() == 1

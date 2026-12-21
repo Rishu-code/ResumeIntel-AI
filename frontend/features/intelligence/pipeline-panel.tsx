@@ -91,10 +91,7 @@ function PipelineResult({ result }: { result: PipelineResponse }) {
           </h3>
           <ul className="text-muted-foreground space-y-2 text-sm">
             {result.ats.issues.map((issue) => (
-              <li key={issue.issue_id}>
-                <span className="text-foreground font-medium">{issue.rule_code}:</span>{" "}
-                {issue.message}
-              </li>
+              <li key={issue.issue_id}>{issue.message}</li>
             ))}
           </ul>
         </section>
