@@ -326,14 +326,13 @@ Still open:
 
 Still open:
 - [x] Frontend: pipeline panel on the resume page (`features/intelligence/pipeline-panel.tsx`). Suggestions are reviewed in the optimizer panel (accept, edit, reject per FR-502).
-- Accept, edit and reject are not stored. The endpoint returns suggestions and does not persist
-  them. This needs a model and a decision endpoint.
+- [x] Accept, edit and reject are stored per suggestion (optimizer runs, `PATCH /optimizations/suggestions/{id}/`). Checked in the browser on the resume page: accept, edit, reject, apply (new version 3) and the DOCX and TXT exports.
 - The live Gemini proposer has no test against the real model (no key in this environment). The
   fake-model path is tested.
 - Multi-agent specialists beyond these six nodes (for example a separate critic agent with its own
   model) are not built. The critic is deterministic.
 - Pipeline runs inside the request, not in Celery.
-- No browser end-to-end test was run.
+- Browser check done on localhost (dev DB, test user). Optimizer decisions, apply and export work. Compare view was not re-checked after the last change.
 
 ## Phase 11 — Digital twin, evidence checker and knowledge base (completed 2026-12-20; backend and frontend panels)
 
