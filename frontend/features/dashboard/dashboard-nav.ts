@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  BookOpen,
   Briefcase,
   FileText,
   Gauge,
@@ -24,6 +25,7 @@ export const dashboardNav: DashboardNavItem[] = [
   { label: "Career", href: "/dashboard/career", icon: Briefcase },
   { label: "Mock interviews", href: "/dashboard/interviews", icon: Mic },
   { label: "Cover letters", href: "/dashboard/cover-letters", icon: Mail },
+  { label: "Knowledge base", href: "/dashboard/knowledge", icon: BookOpen },
   { label: "Skill gaps", icon: Gauge },
   { label: "Progress", icon: BarChart3 },
   { label: "Settings", icon: Settings },
