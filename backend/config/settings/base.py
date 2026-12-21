@@ -195,6 +195,8 @@ SPECTACULAR_SETTINGS = {
         "ResumeParseJobStatusEnum": "apps.resumes.models.ResumeParseJob.Status",
         "ResumeVersionSourceEnum": "apps.resumes.models.ResumeVersion.Source",
         "ResumeSectionKindEnum": "apps.resumes.models.ResumeSection.Kind",
+        "ResumeAnalysisStatusEnum": "apps.analysis.models.ResumeAnalysis.Status",
+        "JobMatchStatusEnum": "apps.jobs.models.JobMatch.Status",
     },
 }
 

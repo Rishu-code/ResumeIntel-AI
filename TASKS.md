@@ -127,7 +127,7 @@ Known gaps and deferred:
 - [ ] Billing integration, plan-limit enforcement (usage is recorded, not enforced)
 - [ ] GitHub analysis: needs legal sign-off on the consent text before the flag is turned on
 - [x] Email verification, password reset, CSRF on register (done in Phase 5)
-- [ ] OpenAPI enum-name warnings: `status` and `kind` choice sets collide; add `ENUM_NAME_OVERRIDES` entries
+- [x] OpenAPI enum-name warnings: `status` choice sets now have named overrides (`ResumeAnalysisStatusEnum`, `JobMatchStatusEnum`), and the optimizer list has its own operation ID. `spectacular` reports no warnings.
 - [ ] Admin changelist test for private-content exclusion is not written yet
 - [ ] Not committed or pushed: backend work is in the working tree only
 

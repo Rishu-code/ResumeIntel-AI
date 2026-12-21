@@ -94,7 +94,7 @@ class RunListCreateView(APIView):
     throttle_classes = [UserRateThrottle, ScopedRateThrottle]
     throttle_scope = "analysis"
 
-    @extend_schema(responses={200: OpenApiTypes.OBJECT})
+    @extend_schema(operation_id="optimizations_list", responses={200: OpenApiTypes.OBJECT})
     def get(self, request: Request) -> Response:
         runs = OptimizationRun.objects.filter(owner=request.user).prefetch_related("suggestions")
         return Response([_run_out(r) for r in runs])
