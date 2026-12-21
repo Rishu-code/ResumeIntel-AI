@@ -125,3 +125,23 @@ def test_document_bullets_are_the_claims_checked_by_the_endpoint_logic() -> None
     doc = build_document(text)
     claims: list[Any] = [b.text for b in doc.bullets(("experience", "projects", "achievements"))]
     assert claims == ["Wrote unit tests for the login flow"]
+
+
+# ---------- version numbers are not measurable results (browser check regression) ----------
+
+
+def test_a_version_number_is_not_counted_as_a_metric() -> None:
+    text = "Led migration of the reporting service to Python 3.12 for the data platform team"
+    assert "metric" in evaluate_bullet(text).missing
+
+
+def test_a_real_figure_next_to_a_technology_still_counts() -> None:
+    text = "Cut Python build times by 40% over six months for the data platform team"
+    assert "metric" not in evaluate_bullet(text).missing
+    count = "Served 3 million requests per day on Node 20 for the payments team"
+    assert "metric" not in evaluate_bullet(count).missing
+
+
+def test_a_bare_decimal_without_a_technology_is_still_a_figure() -> None:
+    text = "Reduced average response time by 2.5 seconds for the checkout service"
+    assert "metric" not in evaluate_bullet(text).missing

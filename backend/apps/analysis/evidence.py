@@ -49,13 +49,62 @@ class BulletEvaluation:
         return not self.missing
 
 
+VERSION_WORDS = frozenset(
+    {
+        "python",
+        "java",
+        "node",
+        "node.js",
+        "typescript",
+        "go",
+        "golang",
+        "ruby",
+        "php",
+        "kotlin",
+        "swift",
+        "rust",
+        "angular",
+        "react",
+        "vue",
+        "django",
+        "flask",
+        "rails",
+        "spring",
+        "postgresql",
+        "postgres",
+        "mysql",
+        "ios",
+        "android",
+        "version",
+        "v",
+    }
+)
+VERSION_NUMBER = re.compile(r"^\d+(?:\.\d+)*$")
+VERSION_TAG = re.compile(r"^v\d+(?:\.\d+)*$", re.IGNORECASE)
+
+
+def _is_version(tokens: list[str], index: int) -> bool:
+    """A version number such as `Python 3.12` or `v2.1`. It is a name, not a result."""
+    token = tokens[index].strip(".,;:()")
+    previous = tokens[index - 1].lower().strip(".,;:()") if index else ""
+    if VERSION_TAG.match(token):
+        return True
+    return previous in VERSION_WORDS and VERSION_NUMBER.match(token) is not None
+
+
 def _has_metric(text: str) -> bool:
-    """A figure: a percentage, or a number that is not a bare year (years are timeframes)."""
+    """A figure: a percentage, or a number that is not a bare year (years are timeframes) and
+    not a version number named after its technology (`Python 3.12` is not a result)."""
     if PERCENT.search(text):
         return True
-    return any(
-        any(ch.isdigit() for ch in token) and not BARE_YEAR.match(token) for token in text.split()
-    )
+    tokens = text.split()
+    for index, token in enumerate(tokens):
+        if not any(ch.isdigit() for ch in token) or BARE_YEAR.match(token):
+            continue
+        if _is_version(tokens, index):
+            continue
+        return True
+    return False
 
 
 def _has_timeframe(text: str) -> bool:
