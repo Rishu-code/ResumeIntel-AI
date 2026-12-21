@@ -387,7 +387,7 @@ Still open:
       `file_format` because DRF reads `format` for content negotiation.
 - [x] Responses are `Cache-Control: private, no-store`.
 - [x] Tests: `test_optimizer.py` (17 tests).
-- [ ] Builder (the second half of the Phase 12 spec) is not built.
+- [x] Builder, text-only (the second half of Phase 12): the resume page has an "Edit text" panel. It loads the latest version and saves the edit as a new version (`source: manual_edit`) through the existing `resume-versions/` create. The original version is kept. No visual templates, per FR-503 and NG3. Tests: `test_resume_text_editor.py` (4), `resume-text-editor.test.tsx` (6). A visual builder is not built; it conflicts with NG3.
 - [x] FR-601 version trend: `GET resumes/{id}/trend/` returns the last 10 versions, oldest first, with each version's latest completed score (null if never analysed). Owner-only. Score trend panel on the resume page. Tests: `test_version_trend.py` (5). Old versions stay retrievable through `resume-versions/`.
 - [x] Frontend: optimizer panel on the resume page (accept, edit, reject, compare, apply, export).
 

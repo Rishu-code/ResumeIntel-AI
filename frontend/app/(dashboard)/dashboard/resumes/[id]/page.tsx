@@ -10,6 +10,7 @@ import { TwinPanel } from "@/features/intelligence/twin-panel";
 import { OptimizerPanel } from "@/features/optimizer/optimizer-panel";
 import { ScoreTrendPanel } from "@/features/analysis/score-trend-panel";
 import { ResumePreview } from "@/features/resumes/resume-preview";
+import { ResumeTextEditor } from "@/features/resumes/resume-text-editor";
 import { getServerAccount } from "@/lib/server-auth";
 
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default async function ResumeDetailPage({ params }: { params: Params }) {
       <ResumePreview resumeId={id} />
       <AnalysisPanel resumeId={id} />
       <ScoreTrendPanel resumeId={id} />
+      <ResumeTextEditor resumeId={id} />
       <TwinPanel resumeId={id} />
       <EvidencePanel resumeId={id} />
       <PipelinePanel resumeId={id} />
