@@ -22,6 +22,7 @@ from apps.analysis.resume_views import (
     ResumeRecommendationsView,
     ResumeScoresView,
 )
+from apps.analysis.trend_views import ResumeTrendView
 from apps.analysis.twin_views import ResumeEvidenceView, ResumeTwinView
 from apps.analysis.views import (
     AgentExecutionViewSet,
@@ -171,6 +172,7 @@ urlpatterns = [
         name="resume-version-export",
     ),
     path("resumes/<uuid:pk>/evidence/", ResumeEvidenceView.as_view(), name="resume-evidence"),
+    path("resumes/<uuid:pk>/trend/", ResumeTrendView.as_view(), name="resume-trend"),
     path(
         "resumes/<uuid:pk>/agent-pipeline/",
         ResumePipelineView.as_view(),

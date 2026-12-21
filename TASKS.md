@@ -388,7 +388,7 @@ Still open:
 - [x] Responses are `Cache-Control: private, no-store`.
 - [x] Tests: `test_optimizer.py` (17 tests).
 - [ ] Builder (the second half of the Phase 12 spec) is not built.
-- [ ] FR-601 version trend (last 10 versions) is not built.
+- [x] FR-601 version trend: `GET resumes/{id}/trend/` returns the last 10 versions, oldest first, with each version's latest completed score (null if never analysed). Owner-only. Score trend panel on the resume page. Tests: `test_version_trend.py` (5). Old versions stay retrievable through `resume-versions/`.
 - [x] Frontend: optimizer panel on the resume page (accept, edit, reject, compare, apply, export).
 
 ## Phase 13 — Career intelligence (completed 2026-12-20; backend and frontend panels)
