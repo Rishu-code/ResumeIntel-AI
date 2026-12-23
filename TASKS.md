@@ -495,7 +495,7 @@ are not built in this phase.
       URL currently defaults to localhost. (d) Staff review the pilot pages and publish them in the
       admin. They stay drafts until approved.
 
-## Phase 17 — AI career intelligence: skill gaps, plans, projects and progress (backend part done)
+## Phase 17 — AI career intelligence: skill gaps, plans, projects and progress (backend and first frontend part done)
 
 Built (backend, deterministic; no model is used):
 - [x] Skill dependency graph: `apps/career/learning_graph.py`. `PREREQUISITES` is a hand-reviewed
@@ -525,9 +525,18 @@ Built (backend, deterministic; no model is used):
       becomes done. Repeats do not notify again.
 - [x] Tests: `tests/test_learning_plan.py` (29 tests).
 
+Frontend (Learning plan panel on `/dashboard/career`):
+- [x] Configuration form: job match, duration, weekly study hours (1 to 40), experience level,
+      learning style, existing skills and target role. Files: `features/career/learning-plan-panel.tsx`.
+- [x] Skill radar: `features/career/skill-radar.tsx`, with a text list of levels for screen readers.
+- [x] Weekly plan, dependency edges, beyond-plan list, portfolio project cards, and estimate labels:
+      `features/career/learning-plan-result.tsx`. Tests: `tests/learning-plan-ui.test.tsx` (6 tests).
+- [x] Browser check: the panel renders on the career page. The test user has no finished job match,
+      so only the empty state was seen live. The full build flow is covered by the unit tests.
+
 Still open:
-- [ ] Frontend: configuration form, skill radar chart, learning timeline, weekly progress, and the
-      progress dashboard. Nothing in the UI uses the new endpoint yet.
+- [ ] Browser check of a full plan build needs a finished job match in the dev database.
+- [ ] Learning timeline and weekly progress view, and the progress dashboard.
 - [ ] Plans and settings are not saved per user. Each request recomputes the plan.
 - [ ] Weekly progress and skill-gap reduction over time: needs stored plan snapshots, or it can use
       the improvement goals in Phase 13.
