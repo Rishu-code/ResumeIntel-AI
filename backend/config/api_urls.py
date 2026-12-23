@@ -37,6 +37,7 @@ from apps.career.intelligence_views import (
     ImprovementGoalViewSet,
     RoadmapGenerateView,
 )
+from apps.career.plan_views import LearningPlanView
 from apps.career.views import CareerProfileView, CareerRoadmapViewSet, RoadmapMilestoneViewSet
 from apps.chatbot.views import ChatConversationViewSet, ChatMessageViewSet
 from apps.cover_letters.views import CoverLetterViewSet
@@ -124,6 +125,7 @@ urlpatterns = [
     path("knowledge/sources/", KnowledgeSourceListView.as_view(), name="knowledge-sources"),
     path("knowledge/search/", KnowledgeSearchView.as_view(), name="knowledge-search"),
     path("career/profile/", CareerProfileView.as_view(), name="career-profile"),
+    path("career/learning-plans/", LearningPlanView.as_view(), name="career-learning-plan"),
     path("seo/sitemap-entries/", SitemapEntriesView.as_view(), name="seo-sitemap-entries"),
     path("career/goals/<uuid:pk>/cycles/", GoalCycleView.as_view(), name="career-goal-cycles"),
     path(

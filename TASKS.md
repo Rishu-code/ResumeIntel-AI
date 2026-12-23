@@ -495,6 +495,48 @@ are not built in this phase.
       URL currently defaults to localhost. (d) Staff review the pilot pages and publish them in the
       admin. They stay drafts until approved.
 
+## Phase 17 — AI career intelligence: skill gaps, plans, projects and progress (backend part done)
+
+Built (backend, deterministic; no model is used):
+- [x] Skill dependency graph: `apps/career/learning_graph.py`. `PREREQUISITES` is a hand-reviewed
+      list of which skills usually come first. It is a planning aid, not a claim about any person or
+      course. A cycle raises `GraphError`. Test: `tests/test_learning_plan.py`.
+- [x] Gap analysis in the spec's categories: existing skills, missing mandatory, missing preferred,
+      transferable (with the skills they come from), skills requiring improvement (matcher rows
+      marked uncertain), and supporting skills (prerequisites of gaps the user does not have).
+- [x] Skill radar data: one 0 to 1 level per skill from the matcher's evidence status (met 1,
+      transferable 0.5, uncertain 0.25, missing 0).
+- [x] Prioritisation: required gaps 3, prerequisites 2, preferred gaps 1. Prerequisites come first.
+      Skills already held are skipped.
+- [x] Plans for 30, 60, 90 and 180 days (5, 9, 13 and 26 weeks), within the user's weekly study
+      hours. Each week has an objective, learning items with prerequisites, verified resources only,
+      exercises, a self-check assessment, interview preparation, and milestones. Work that does not
+      fit is listed as `beyond_plan`.
+- [x] Hours and weeks are labelled as estimates in every response (`estimate_note`). Experience level
+      scales them (student 1.3, junior 1.0, mid 0.8, senior 0.6). These are fixed-rule estimates, not
+      measured times.
+- [x] Portfolio project recommendations: `apps/career/project_engine.py`, seven templates written for
+      this product. Each has title, problem statement, stack, required skills, features, milestones,
+      expected outcomes and estimated weeks. No template contains a link or a course.
+- [x] API: `POST /api/v1/career/learning-plans/` with `job_match` (must be the caller's), duration,
+      weekly study hours, experience level, learning style, existing skills and target role. It is
+      stateless: nothing is stored.
+- [x] Milestone completion notifies the owner (`Notification`, kind `system`) when a milestone first
+      becomes done. Repeats do not notify again.
+- [x] Tests: `tests/test_learning_plan.py` (29 tests).
+
+Still open:
+- [ ] Frontend: configuration form, skill radar chart, learning timeline, weekly progress, and the
+      progress dashboard. Nothing in the UI uses the new endpoint yet.
+- [ ] Plans and settings are not saved per user. Each request recomputes the plan.
+- [ ] Weekly progress and skill-gap reduction over time: needs stored plan snapshots, or it can use
+      the improvement goals in Phase 13.
+- [ ] Learning resources: none are shipped. Staff must add links and run `check_learning_links`.
+      The weekly link check is still not scheduled.
+- [ ] Learning style changes only the number of exercises. Target job priority comes from the match,
+      not from career goals.
+- [ ] Notifications for plan updates beyond milestone completion.
+
 ## Phase 0 — Planning and validation
 
 ### Documentation

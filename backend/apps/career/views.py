@@ -16,6 +16,7 @@ from apps.career.serializers import (
     CareerRoadmapSerializer,
     RoadmapMilestoneSerializer,
 )
+from apps.notifications.models import Notification
 from core.viewsets import OwnedModelViewSet
 
 
@@ -86,3 +87,15 @@ class RoadmapMilestoneViewSet(OwnedModelViewSet):
                 )["last"]
                 serializer.validated_data["position"] = (last or 0) + 1
             serializer.save()
+
+    def perform_update(self, serializer: Any) -> None:
+        """Tells the owner when a milestone is marked done (progress update)."""
+        was_done = serializer.instance.status == RoadmapMilestone.Status.DONE
+        milestone = serializer.save()
+        if not was_done and milestone.status == RoadmapMilestone.Status.DONE:
+            Notification.objects.create(
+                owner=self.request.user,
+                kind=Notification.Kind.SYSTEM,
+                title="Milestone completed",
+                body=milestone.title[:500],
+            )
