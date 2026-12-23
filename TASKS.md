@@ -128,8 +128,8 @@ Known gaps and deferred:
 - [ ] GitHub analysis: needs legal sign-off on the consent text before the flag is turned on
 - [x] Email verification, password reset, CSRF on register (done in Phase 5)
 - [x] OpenAPI enum-name warnings: `status` choice sets now have named overrides (`ResumeAnalysisStatusEnum`, `JobMatchStatusEnum`), and the optimizer list has its own operation ID. `spectacular` reports no warnings.
-- [ ] Admin changelist test for private-content exclusion is not written yet
-- [ ] Not committed or pushed: backend work is in the working tree only
+- [x] Admin changelist and change pages hide private content: `tests/test_admin_private_content.py` (5 tests).
+- [x] Backend work is committed and pushed (earlier note was stale).
 
 ## Phase 5 — Authentication and authorization (completed 2026-12-19, development mode for email and Google)
 
@@ -166,7 +166,7 @@ Known gaps and deferred:
 - [ ] Guest analysis produces no results yet (no analysis engine); the resume analyzer page is not connected to it
 - [ ] Admin role management is API only (`/auth/admin/users/`, `/auth/admin/users/<id>/role/`), no UI
 - [ ] No browser end-to-end test of the auth forms yet
-- [ ] Not committed or pushed: Phase 5 is in the working tree only
+- [x] Phase 5 is committed and pushed (earlier note was stale).
 
 ## Resume upload and parsing (completed 2026-12-19, OCR not enabled)
 
