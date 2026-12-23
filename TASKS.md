@@ -615,10 +615,10 @@ are not built in this phase.
 - [ ] Beta exit metrics reviewed (success metrics in PRODUCT_REQUIREMENTS §13)
 
 ## Phase 2 — Advanced analysis
-- [ ] Resume Digital Twin (FR-901)
-- [ ] Resume Evidence Checker (FR-902)
-- [ ] Interactive Resume Heatmap (FR-903)
-- [ ] Multi-agent orchestration (FR-906)
+- [x] Resume Digital Twin (FR-901): `apps/analysis/twin.py`, `tests/test_digital_twin.py` (Phase 11)
+- [x] Resume Evidence Checker (FR-902): `apps/analysis/evidence.py`, `tests/test_evidence_checker.py` (Phase 11)
+- [x] Interactive Resume Heatmap (FR-903): `apps/analysis/heatmap.py`, `tests/test_heatmap_compare.py` (Phase 8)
+- [ ] Multi-agent orchestration (FR-906): six-node LangGraph pipeline is built (Phase 10, `tests/test_agent_pipeline.py`). Extra specialist agents, with their own models, are not built.
 - [ ] RAG knowledge base with pgvector (FR-802) and source licensing check
 - [ ] Scanned-PDF handling (FR-204), if Phase 1 data shows demand
 - [ ] Scale role pages to roles that met the Phase 1 threshold
