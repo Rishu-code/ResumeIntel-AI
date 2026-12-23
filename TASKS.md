@@ -448,9 +448,9 @@ are not built in this phase.
 - [x] Final letters are locked: drafting returns 409 and body edits return 400 until the status is
       set back to draft.
 - [x] Tests: `test_cover_letters.py` (10 tests). Backend suite 409 passing.
-- [ ] Portfolio analysis (`portfolio` app): not built. Needs SSRF limits on fetched URLs.
+- [x] Portfolio analysis (`portfolio` app): built in Phase 19 with SSRF limits.
 - [ ] Chatbot replies (`chatbot` app): not built. Needs a model key and a grounding spec.
-- [ ] GitHub analysis: flag off. Needs legal sign-off (R-12).
+- [ ] GitHub analysis: built in Phase 19 but the flag stays off. Needs legal sign-off (R-12).
 - [x] Frontend: cover letter workspace at `/dashboard/cover-letters`.
 
 ## Phase 16 — SEO and CMS (completed 2026-12-20; backend and role page frontend)
@@ -621,6 +621,85 @@ Decisions and limits:
 - [ ] No extra quota: the existing interview usage counter is the only limit.
 - [ ] Dev database test data (one in-progress "Analyst" interview and one recruiter simulation) was
       left in place. Deleting it needs approval.
+
+## Phase 19 — Portfolio analyzer, GitHub profile analyzer and cover letter generator (completed 2026-12-23; backend and frontend)
+
+These are rule-based checks. No model writes the reports, and no tool gives an overall score. Every
+result says what the analyzer could see. Neither tool judges ability or hiring fit.
+
+### Portfolio website analyzer (`backend/apps/portfolio/`)
+- [x] `POST /api/v1/portfolio-analyses/` takes a URL and returns the stored check. Owner-scoped. The
+      list endpoint returns the history. Scope `portfolio`, 10 per hour.
+- [x] URL and SSRF protection (`backend/core/safe_http.py`): http and https only, no credentials, ports
+      80 and 443 only, a dotted public host, no localhost-style suffixes, literal IPs must be public.
+      Every resolved address must be public. The connection is pinned to the checked IP. Redirects are
+      followed by hand, at most 3, and each hop is checked again. Responses are capped at 1 MB and the
+      time at 5 s per request.
+- [x] robots.txt is read for the analyzer's agent name (`backend/core/web_policy.py`). A 401 or 403, a
+      5xx, or an unreachable robots.txt blocks the check (fail closed). A 404 allows it.
+- [x] Static checks (`backend/apps/portfolio/analysis.py`): structure and navigation, project sections,
+      contact routes (names only, never the address), accessibility basics (alt text, labels, landmarks),
+      metadata (title, description, viewport, Open Graph), technical SEO (robots, sitemap, canonical),
+      broken same-host links, and external link count. Each check is pass, warn, fail or info.
+- [x] Recommendations are ranked by priority from a fixed map. No score is shown.
+- [x] Frontend: `/dashboard/portfolio` (`features/portfolio/portfolio-analyzer.tsx`). Plain-language
+      messages for each refusal reason.
+- [x] Tests: `backend/tests/test_safe_http.py`, `backend/tests/test_portfolio_analysis.py` (88 tests across
+      both files), `frontend/tests/portfolio-analyzer-ui.test.tsx` (7 tests).
+- [x] Migration `portfolio.0002_portfolio_report` (final_url, failure_reason, report).
+
+### GitHub profile analyzer (`backend/apps/github_analysis/`)
+- [x] `POST /api/v1/github-analyses/` with a username, consent (required), and optional job and resume
+      version (both owned by the user). Scope `github`, 10 per hour.
+- [x] Public endpoints only. Forks and archived repositories are skipped. At most 5 repositories are
+      analysed, plus the profile and repository list. The optional `GITHUB_API_TOKEN` is used only for
+      rate limits and only as a bearer token. The analysis stops early when the rate limit is low and
+      reports itself as partial. Private repositories are never requested.
+- [x] Checks (`rules.py`): README sections (installation, usage, testing, licence), project structure,
+      test folder and test command in CI workflows, deployment files, project relevance from language,
+      topics and description, and resume-to-repository consistency (with resume line references).
+- [x] Repository count and commit frequency are reported but not used as measures of ability. The
+      report says so.
+- [x] README suggestions use bracket placeholders. Portfolio ideas come from the project engine, with
+      no invented metrics.
+- [x] Frontend: `/dashboard/github` (`features/github/github-analyzer.tsx`).
+- [x] Tests: `backend/tests/test_github_analysis.py` (28 tests), `frontend/tests/github-analyzer-ui.test.tsx`
+      (7 tests). These use a fake GitHub transport. No test calls the live API.
+- [x] Migration `github_analysis.0002_github_report`.
+- [ ] **The feature flag `FEATURE_GITHUB_ANALYSIS` stays OFF.** The consent text is still "draft-1"
+      and needs legal sign-off (R-12). With the flag off, creating an analysis returns 403.
+- [ ] Without a server token, GitHub allows 60 unauthenticated requests per hour per address. A single
+      run can use most of that. The analysis reports a partial result when it runs low.
+
+### AI cover letter generator (`backend/apps/cover_letters/`)
+- [x] Six tones: professional, formal, concise, enthusiastic, fresher, experienced. Each has three
+      openings and three closings. A migration maps the old `friendly` tone to `enthusiastic` and
+      `confident` to `professional`.
+- [x] `POST /api/v1/cover-letters/{id}/draft/` takes tone, variant (0 to 2) and `company_info` (up to
+      2000 characters). It returns the body, the claims, the verified achievements and notes. Usage is
+      recorded per draft. Scope `cover_letter`, 60 per hour.
+- [x] Grounding: achievements are only resume bullets or twin items with a metric or outcome. Company
+      details are quoted from what the user typed, with "from the details I gathered". Nothing is looked
+      up online. Years of experience appear only when the resume states them. The figure check still
+      applies.
+- [x] Regeneration rotates the wording (variant) and keeps the facts the same.
+- [x] Export: `GET /api/v1/cover-letters/{id}/export/?output=pdf|docx` (the query name is `output`
+      because DRF reserves `format`). PDF uses reportlab and DOCX uses python-docx, with the stored text
+      only. Empty letters return 400.
+- [x] Frontend: `/dashboard/cover-letters`. Tone selector, company details field, regenerate, save, and
+      PDF and DOCX download.
+- [x] Tests: `backend/tests/test_cover_letter_generator.py` (tones, grounding, figure check, no invented
+      company, years, regeneration, usage, throttle, export content, escaping, audit without letter
+      text), `frontend/tests/cover-letter-generator-ui.test.tsx` (6 tests). Phase 15 tests updated.
+
+### Verification
+- [x] Backend suite: 735 passing. `ruff check` and `ruff format --check` clean. `spectacular --validate
+      --fail-on-warn` exit 0. `makemigrations --check` reports no changes.
+- [x] Frontend: 173 tests in 23 files passing. `tsc --noEmit`, lint and prettier clean.
+- [ ] Live browser check on localhost not done for these three modules. Only unit and API tests cover them.
+- [ ] Portfolio analysis runs inside the request (up to about 25 s). There is no background worker.
+- [ ] Portfolio layout and responsive checks are partial. External CSS and JavaScript are not fetched, and
+      no page is rendered. Same-host links only, at most 15, with a 25 s budget for the link checks.
 
 ## Phase 0 — Planning and validation
 

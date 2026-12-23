@@ -20,11 +20,15 @@ class PortfolioAnalysis(TimeStampedModel):
         related_name="portfolio_analyses",
     )
     url = models.URLField(max_length=500)
+    final_url = models.URLField(max_length=500, blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.QUEUED)
+    failure_reason = models.CharField(max_length=40, blank=True)
+    # Estimates are not given for portfolios: no score is stored. Checks are in `findings`.
     score = models.PositiveSmallIntegerField(
         null=True, blank=True, validators=[MaxValueValidator(100)]
     )
     findings = models.JSONField(default=list, blank=True)
+    report = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

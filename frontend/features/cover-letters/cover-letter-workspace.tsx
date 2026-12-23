@@ -9,12 +9,20 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { JobPicker, VersionPicker } from "@/features/shared/pickers";
 import { errorMessage } from "@/lib/error-message";
 import { coverLettersApi } from "@/services/cover-letters-api";
-import type { CoverLetter, CoverLetterDraft, CoverLetterTone } from "@/types/cover-letters";
+import type {
+  CoverLetter,
+  CoverLetterDraft,
+  CoverLetterOutput,
+  CoverLetterTone,
+} from "@/types/cover-letters";
 
 const TONE_LABEL: Record<CoverLetterTone, string> = {
+  professional: "Professional",
   formal: "Formal",
-  friendly: "Friendly",
-  confident: "Confident",
+  concise: "Concise",
+  enthusiastic: "Enthusiastic",
+  fresher: "Fresher",
+  experienced: "Experienced professional",
 };
 
 /** Cover letters. Drafts are built only from the linked job and resume, and only from facts in them. */
@@ -113,7 +121,8 @@ function CreateLetter({ onCreated }: { onCreated: (letter: CoverLetter) => void 
   const [resumeId, setResumeId] = useState("");
   const [versionId, setVersionId] = useState("");
   const [jobId, setJobId] = useState("");
-  const [tone, setTone] = useState<CoverLetterTone>("formal");
+  const [tone, setTone] = useState<CoverLetterTone>("professional");
+  const [companyInfo, setCompanyInfo] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -127,6 +136,7 @@ function CreateLetter({ onCreated }: { onCreated: (letter: CoverLetter) => void 
         resume_version: versionId || null,
         job: jobId || null,
         tone,
+        company_info: companyInfo.trim(),
         body: "",
       });
       onCreated(letter);
@@ -167,6 +177,20 @@ function CreateLetter({ onCreated }: { onCreated: (letter: CoverLetter) => void 
           )}
         </Field>
       </div>
+      <Field id="letter-company" label="Company details you provide (optional)">
+        {(props) => (
+          <Textarea
+            {...props}
+            value={companyInfo}
+            rows={3}
+            maxLength={2000}
+            onChange={(e) => setCompanyInfo(e.target.value)}
+          />
+        )}
+      </Field>
+      <p className="text-muted-foreground -mt-2 text-xs">
+        Only sentences you type here can be used about the company. Nothing is looked up online.
+      </p>
       <VersionPicker
         id="letter-version"
         label="Resume version"
@@ -198,6 +222,7 @@ function LetterEditor({
   const [title, setTitle] = useState(letter.title);
   const [body, setBody] = useState(letter.body);
   const [tone, setTone] = useState<CoverLetterTone>(letter.tone);
+  const [companyInfo, setCompanyInfo] = useState(letter.company_info);
   const [draft, setDraft] = useState<CoverLetterDraft | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -225,7 +250,14 @@ function LetterEditor({
     return run(
       "save",
       async () => {
-        onChanged(await coverLettersApi.update(letter.id, { title: title.trim(), body, tone }));
+        onChanged(
+          await coverLettersApi.update(letter.id, {
+            title: title.trim(),
+            body,
+            tone,
+            company_info: companyInfo,
+          }),
+        );
       },
       "Saved.",
     );
@@ -238,15 +270,23 @@ function LetterEditor({
   }
 
   function createDraft() {
+    const hadBody = body.trim() !== "";
     return run(
       "draft",
       async () => {
-        const result = await coverLettersApi.draft(letter.id);
+        const result = await coverLettersApi.draft(letter.id, { tone, company_info: companyInfo });
         setDraft(result);
         setBody(result.body);
+        setTone(result.tone);
       },
-      "Draft written. Check every line before you use it.",
+      hadBody
+        ? "New wording written. The facts are the same. Check every line before you use it."
+        : "Draft written. Check every line before you use it.",
     );
+  }
+
+  function exportLetter(output: CoverLetterOutput) {
+    return run(`export-${output}`, () => coverLettersApi.download(letter.id, output, title));
   }
 
   function remove() {
@@ -311,6 +351,21 @@ function LetterEditor({
             />
           )}
         </Field>
+        <Field id={`edit-company-${letter.id}`} label="Company details you provide">
+          {(props) => (
+            <Textarea
+              {...props}
+              value={companyInfo}
+              disabled={isFinal}
+              rows={3}
+              maxLength={2000}
+              onChange={(e) => setCompanyInfo(e.target.value)}
+            />
+          )}
+        </Field>
+        <p className="text-muted-foreground -mt-2 text-xs">
+          Only sentences you type here can be used about the company. Nothing is looked up online.
+        </p>
         {error ? <ErrorState description={error} /> : null}
         {message ? (
           <p role="status" className="text-sm">
@@ -328,7 +383,7 @@ function LetterEditor({
             loading={busy === "draft"}
             disabled={isFinal}
           >
-            Write draft from resume and job
+            {body.trim() ? "Regenerate wording" : "Write draft from resume and job"}
           </Button>
           {isFinal ? (
             <Button
@@ -350,6 +405,26 @@ function LetterEditor({
             </Button>
           )}
         </div>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => exportLetter("pdf")}
+            loading={busy === "export-pdf"}
+            disabled={!body.trim()}
+          >
+            Download PDF
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => exportLetter("docx")}
+            loading={busy === "export-docx"}
+            disabled={!body.trim()}
+          >
+            Download DOCX
+          </Button>
+        </div>
         <p className="text-muted-foreground text-xs">
           Writing a draft replaces the current letter text. Your resume is not changed.
         </p>
@@ -365,6 +440,11 @@ function LetterEditor({
           </h3>
           {draft.claims.length > 0 ? (
             <p className="text-sm">Skills taken from your resume: {draft.claims.join(", ")}.</p>
+          ) : null}
+          {draft.achievements.length > 0 ? (
+            <p className="text-sm">
+              Achievements quoted from your resume: {draft.achievements.join("; ")}.
+            </p>
           ) : null}
           <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-sm">
             {draft.notes.map((note) => (

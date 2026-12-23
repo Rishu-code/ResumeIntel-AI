@@ -34,12 +34,14 @@ class CoverLetterSerializer(serializers.ModelSerializer):
             "job",
             "resume_version",
             "body",
+            "company_info",
             "tone",
+            "variant",
             "status",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        read_only_fields = ["id", "variant", "created_at", "updated_at"]
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         instance = self.instance

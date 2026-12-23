@@ -1,5 +1,11 @@
-import { apiRequest } from "@/services/api-client";
-import type { CoverLetter, CoverLetterDraft, CoverLetterInput } from "@/types/cover-letters";
+import { apiDownload, apiRequest } from "@/services/api-client";
+import type {
+  CoverLetter,
+  CoverLetterDraft,
+  CoverLetterDraftRequest,
+  CoverLetterInput,
+  CoverLetterOutput,
+} from "@/types/cover-letters";
 
 export const coverLettersApi = {
   list: () => apiRequest<CoverLetter[]>("/cover-letters/"),
@@ -14,6 +20,13 @@ export const coverLettersApi = {
 
   remove: (id: string) => apiRequest<null>(`/cover-letters/${id}/`, { method: "DELETE" }),
 
-  draft: (id: string) =>
-    apiRequest<CoverLetterDraft>(`/cover-letters/${id}/draft/`, { method: "POST", body: {} }),
+  /** Writes or rewrites the body. Without a variant, the next wording is used. */
+  draft: (id: string, input: CoverLetterDraftRequest = {}) =>
+    apiRequest<CoverLetterDraft>(`/cover-letters/${id}/draft/`, { method: "POST", body: input }),
+
+  download: (id: string, output: CoverLetterOutput, title: string) =>
+    apiDownload(
+      `/cover-letters/${id}/export/?output=${output}`,
+      `${title.trim() || "cover-letter"}.${output}`,
+    ),
 };

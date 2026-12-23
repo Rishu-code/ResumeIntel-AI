@@ -103,6 +103,45 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 }
 
 /**
+ * Downloads a file from the API into the browser. Errors use the same envelope as apiRequest and
+ * are thrown as ApiError, so the caller shows the same message.
+ */
+export async function apiDownload(path: string, fallbackName: string): Promise<void> {
+  const response = await fetch(`${apiBaseUrl()}${path}`, {
+    method: "GET",
+    headers: { "X-Request-ID": crypto.randomUUID() },
+    credentials: "include",
+  });
+  if (!response.ok) {
+    const text = await response.text();
+    const payload: unknown = text ? safeJsonParse(text) : null;
+    if (isApiErrorBody(payload)) {
+      throw new ApiError(response.status, payload.error);
+    }
+    throw new ApiError(response.status, {
+      code: "http_error",
+      message: `Request failed with status ${response.status}`,
+      details: null,
+      request_id: response.headers.get("X-Request-ID"),
+    });
+  }
+  const blob = await response.blob();
+  const name = fileNameFrom(response.headers.get("Content-Disposition")) ?? fallbackName;
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function fileNameFrom(header: string | null): string | null {
+  return header?.match(/filename="([^"]+)"/)?.[1] ?? null;
+}
+
+/**
  * The backend wraps every success body as {data, meta}. Callers get the inner data. Payloads
  * without that shape (for example test doubles or plain files) are returned unchanged.
  */

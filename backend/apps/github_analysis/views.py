@@ -18,9 +18,9 @@ class GitHubAnalysisViewSet(OwnedCreateListViewSet):
 
     serializer_class = GitHubAnalysisSerializer
     throttle_classes = [UserRateThrottle, ScopedRateThrottle]
-    throttle_scope = "analysis"
+    throttle_scope = "github"
     filterset_fields = ["status"]
-    ordering_fields = ["created_at", "score"]
+    ordering_fields = ["created_at"]
 
     def get_queryset(self) -> QuerySet[GitHubAnalysis]:
         base = GitHubAnalysis.objects.all()
@@ -34,7 +34,10 @@ class GitHubAnalysisViewSet(OwnedCreateListViewSet):
     def perform_create(self, serializer: Any) -> None:
         if not settings.FEATURE_GITHUB_ANALYSIS:
             raise PermissionDenied("GitHub analysis is not available yet.")
+        data = serializer.validated_data
         serializer.instance = create_github_analysis(
             owner=self.request.user,
-            username=serializer.validated_data["username"],
+            username=data["username"],
+            resume_version=data.get("resume_version"),
+            job=data.get("job"),
         )

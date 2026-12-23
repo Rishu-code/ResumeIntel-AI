@@ -49,6 +49,10 @@ class EnvSettings(BaseSettings):
     POSTGRES_HOST: str = "localhost"
     POSTGRES_PORT: int = Field(default=5432, ge=1, le=65535)
 
+    # GitHub profile analyzer: optional server token for public read access (higher rate limit).
+    # It never grants private data and is never a user's own token.
+    GITHUB_API_TOKEN: SecretStr = SecretStr("")
+
     # Redis / Celery
     REDIS_URL: str = "redis://localhost:6379/0"
     CELERY_TASK_ALWAYS_EAGER: bool = False

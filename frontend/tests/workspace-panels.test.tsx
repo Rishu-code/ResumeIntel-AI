@@ -297,6 +297,8 @@ describe("CoverLetterWorkspace", () => {
         job: null,
         resume_version: "v2",
         body: "",
+        company_info: "",
+        variant: 0,
         tone: "formal",
         status: "draft",
         created_at: "",

@@ -82,7 +82,7 @@ def test_the_draft_quotes_resume_bullets_unchanged(job: JobDescription) -> None:
 
 def test_every_figure_in_the_draft_comes_from_the_sources(job: JobDescription) -> None:
     draft = build_draft(
-        tone="confident",
+        tone="professional",
         resume_text=RESUME_TEXT,
         job_title=job.title,
         company=job.company,
@@ -92,7 +92,7 @@ def test_every_figure_in_the_draft_comes_from_the_sources(job: JobDescription) -
     assert unsupported_figures("We grew 300% last year", [RESUME_TEXT, JOB_TEXT]) == ["300"]
 
 
-def test_tone_changes_the_opening_only(job: JobDescription) -> None:
+def test_tone_changes_the_opening_and_closing_only(job: JobDescription) -> None:
     formal = build_draft(
         tone="formal",
         resume_text=RESUME_TEXT,
@@ -100,16 +100,20 @@ def test_tone_changes_the_opening_only(job: JobDescription) -> None:
         company=job.company,
         job_raw_text=JOB_TEXT,
     )
-    friendly = build_draft(
-        tone="friendly",
+    enthusiastic = build_draft(
+        tone="enthusiastic",
         resume_text=RESUME_TEXT,
         job_title=job.title,
         company=job.company,
         job_raw_text=JOB_TEXT,
     )
     assert formal.body.splitlines()[0].startswith("I am writing to apply for the Backend engineer")
-    assert friendly.body.splitlines()[0].startswith("I am excited to apply")
-    assert formal.body.split("\n\n")[1:] == friendly.body.split("\n\n")[1:]
+    assert enthusiastic.body.splitlines()[0].startswith("I am excited to apply")
+    formal_parts = formal.body.split("\n\n")
+    enthusiastic_parts = enthusiastic.body.split("\n\n")
+    # The grounded paragraphs in the middle are the same for every tone.
+    assert formal_parts[1:-2] == enthusiastic_parts[1:-2]
+    assert formal_parts[-2] != enthusiastic_parts[-2]
 
 
 def test_without_a_job_the_letter_is_generic_and_says_so() -> None:
@@ -117,7 +121,6 @@ def test_without_a_job_the_letter_is_generic_and_says_so() -> None:
         tone="formal", resume_text=RESUME_TEXT, job_title=None, company="", job_raw_text=None
     )
     assert "the role" in draft.body
-    assert "to your team" in draft.body
     assert any("generic" in note for note in draft.notes)
     assert draft.claims == []
 

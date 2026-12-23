@@ -170,6 +170,9 @@ REST_FRAMEWORK = {
         "uploads": "60/hour",
         "export": "5/hour",
         "guest_analysis": "10/hour",
+        "portfolio": "10/hour",
+        "github": "10/hour",
+        "cover_letter": "60/hour",
     },
     "UNAUTHENTICATED_USER": None,
 }
@@ -307,3 +310,4 @@ LOGGING = {
 # Creation is refused until the flag is switched on.
 FEATURE_GITHUB_ANALYSIS = False
 GITHUB_CONSENT_VERSION = "draft-1"  # replace with the approved consent text version
+GITHUB_API_TOKEN = env.GITHUB_API_TOKEN.get_secret_value()  # optional, public read only

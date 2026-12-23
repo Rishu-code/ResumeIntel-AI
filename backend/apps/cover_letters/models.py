@@ -9,9 +9,12 @@ from core.models import TimeStampedModel
 
 class CoverLetter(TimeStampedModel):
     class Tone(models.TextChoices):
+        PROFESSIONAL = "professional", "Professional"
         FORMAL = "formal", "Formal"
-        FRIENDLY = "friendly", "Friendly"
-        CONFIDENT = "confident", "Confident"
+        CONCISE = "concise", "Concise"
+        ENTHUSIASTIC = "enthusiastic", "Enthusiastic"
+        FRESHER = "fresher", "Fresher"
+        EXPERIENCED = "experienced", "Experienced professional"
 
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
@@ -38,7 +41,11 @@ class CoverLetter(TimeStampedModel):
         related_name="cover_letters",
     )
     body = models.TextField(blank=True, validators=[MaxLengthValidator(20_000)])
-    tone = models.CharField(max_length=10, choices=Tone.choices, default=Tone.FORMAL)
+    # Company details typed by the user. Only these sentences may be quoted about the company.
+    company_info = models.TextField(blank=True, validators=[MaxLengthValidator(2000)])
+    tone = models.CharField(max_length=12, choices=Tone.choices, default=Tone.PROFESSIONAL)
+    # Which wording the current body uses. Regenerating moves to the next one; facts stay the same.
+    variant = models.PositiveSmallIntegerField(default=0)
     status = models.CharField(max_length=8, choices=Status.choices, default=Status.DRAFT)
 
     class Meta:
