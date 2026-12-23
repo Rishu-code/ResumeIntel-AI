@@ -42,6 +42,16 @@ from apps.career.views import CareerProfileView, CareerRoadmapViewSet, RoadmapMi
 from apps.chatbot.views import ChatConversationViewSet, ChatMessageViewSet
 from apps.cover_letters.views import CoverLetterViewSet
 from apps.github_analysis.views import GitHubAnalysisViewSet
+from apps.interviews.practice_views import (
+    InterviewAnswerView,
+    InterviewCompleteView,
+    InterviewFeedbackView,
+    InterviewHistoryView,
+    InterviewStartView,
+    InterviewStateView,
+    InterviewTranscriptView,
+    RecruiterSimulationViewSet,
+)
 from apps.interviews.views import (
     InterviewAnswerViewSet,
     InterviewFeedbackViewSet,
@@ -96,6 +106,9 @@ router.register("interview-sessions", InterviewSessionViewSet, basename="intervi
 router.register("interview-questions", InterviewQuestionViewSet, basename="interview-question")
 router.register("interview-answers", InterviewAnswerViewSet, basename="interview-answer")
 router.register("interview-feedback", InterviewFeedbackViewSet, basename="interview-feedback")
+router.register(
+    "recruiter-simulations", RecruiterSimulationViewSet, basename="recruiter-simulation"
+)
 router.register("github-analyses", GitHubAnalysisViewSet, basename="github-analysis")
 router.register("portfolio-analyses", PortfolioAnalysisViewSet, basename="portfolio-analysis")
 router.register("cover-letters", CoverLetterViewSet, basename="cover-letter")
@@ -116,6 +129,29 @@ router.register("notifications", NotificationViewSet, basename="notification")
 urlpatterns = [
     path("", include("apps.health.urls")),
     *account_urls,
+    path("interviews/start/", InterviewStartView.as_view(), name="interview-start"),
+    path("interviews/history/", InterviewHistoryView.as_view(), name="interview-history"),
+    path("interviews/<uuid:pk>/", InterviewStateView.as_view(), name="interview-state"),
+    path(
+        "interviews/<uuid:pk>/answer/",
+        InterviewAnswerView.as_view(),
+        name="interview-answer-practice",
+    ),
+    path(
+        "interviews/<uuid:pk>/complete/",
+        InterviewCompleteView.as_view(),
+        name="interview-complete",
+    ),
+    path(
+        "interviews/<uuid:pk>/feedback/",
+        InterviewFeedbackView.as_view(),
+        name="interview-feedback-report",
+    ),
+    path(
+        "interviews/<uuid:pk>/transcript/",
+        InterviewTranscriptView.as_view(),
+        name="interview-transcript",
+    ),
     path("guest/analyses/", GuestAnalysisView.as_view(), name="guest-analyses"),
     path(
         "guest/analyses/<uuid:pk>/",

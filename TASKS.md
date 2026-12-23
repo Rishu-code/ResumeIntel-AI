@@ -426,7 +426,10 @@ Still open:
 - [x] Fix found while testing: the relevance tokenizer kept trailing full stops, so "service." did
       not match "service".
 - [x] Tests: `test_mock_interviews.py` (12 tests). Backend suite 399 passing.
-- [ ] Voice answers and speech-to-text are not built. Answers are typed.
+- [ ] Voice answers and speech-to-text are not built in this Phase 14 flow. Answers are typed. The
+      Phase 18 practice flow (`/api/v1/interviews/start/` and related endpoints) does support voice,
+      using the browser's speech tools. The Phase 14 endpoints above are unchanged and keep
+      rubric 1.0.0.
 - [ ] Model-written questions or feedback are not used. Adding them would need an evaluation set.
 - [x] Frontend: mock interview workspace at `/dashboard/interviews`.
 
@@ -545,6 +548,79 @@ Still open:
 - [ ] Learning style changes only the number of exercises. Target job priority comes from the match,
       not from career goals.
 - [ ] Notifications for plan updates beyond milestone completion.
+
+## Phase 18 — AI recruiter simulation and mock interview system (completed 2026-12-23; backend and frontend)
+
+Both features are deterministic and rule-based, like the rest of the project. No model writes the
+questions, feedback or scores. Every output is labelled as a practice estimate or AI simulation. Neither
+feature is a hiring decision.
+
+### Recruiter simulation
+- [x] Five modes: HR Recruiter, Technical Recruiter, Hiring Manager, Startup Recruiter, Enterprise
+      Recruiter (`backend/apps/interviews/recruiter.py`, `RECRUITER_VERSION` 1.0.0). Each mode gives a
+      first impression, resume clarity, relevant qualifications (matched by the job matcher when a job
+      is chosen), strengths, potential concerns, interview questions and recommended improvements.
+- [x] Every result carries the disclaimer "AI simulation for practice. This is not an actual hiring
+      decision". There is no overall score and no hire or no-hire output.
+- [x] Concern and strength lines cite resume line numbers only for bullet-specific signals (metrics,
+      length fit, ownership). Section-level signals cite no lines.
+- [x] Personal details in the resume (name, date of birth, age, gender) are not read or repeated.
+- [x] API: `/api/v1/recruiter-simulations/` (list, create, delete; owner-scoped). Stored in
+      `RecruiterSimulation`. Admin view is private.
+- [x] Frontend: `/dashboard/recruiter` (`features/recruiter/recruiter-simulation-panel.tsx`).
+- [x] Tests: `backend/tests/test_recruiter_simulation.py` (21 tests); `frontend/tests/recruiter-simulation-ui.test.tsx` (7 tests).
+
+### Mock interviews (practice flow)
+- [x] Interview types: HR, technical, behavioural, project-based, fresher, role-specific. Difficulty
+      easy, medium, hard (`plans.py`): easy has 5 questions and 180 s per answer with no follow-ups;
+      medium has 7 questions and 120 s; hard has 9 questions and 90 s. Both medium and hard allow
+      follow-ups.
+- [x] Questions come from the resume, the Career Digital Twin (`build_twin`), the job's required skills
+      and responsibilities, and fixed banks. The plan is fixed when the interview starts.
+- [x] Endpoints: `POST /api/v1/interviews/start/`, `GET /api/v1/interviews/{id}/` (state, for session
+      recovery), `POST /api/v1/interviews/{id}/answer/`, `POST /api/v1/interviews/{id}/complete/`,
+      `GET /api/v1/interviews/{id}/feedback/`, `GET /api/v1/interviews/history/` (with analytics), and
+      `DELETE /api/v1/interviews/{id}/transcript/`.
+- [x] State rules: answers must come in order (409 `not_current_question`), a repeat answer is refused
+      (409 `already_answered`), and completed interviews refuse answers (409 `interview_completed`).
+- [x] Adaptive follow-ups: when the weakest dimension scores below 0.5, one follow-up is added after the
+      question, for medium and hard only, up to 16 questions in total.
+- [x] Timer: the client sends `elapsed_seconds` (0 to 3600) and the server flags `timed_out`.
+- [x] Evaluation (`evaluation.py`, `EVALUATION_VERSION` 2.0.0): four dimensions (relevance,
+      technical coverage, completeness, clarity), each 0 to 1. The score is a weighted mean that depends
+      on the interview profile. Unmeasured dimensions are dropped and the weights rescaled. Each answer
+      gets an outline with bracket placeholders built from the user's own sentence, and a suggested
+      follow-up when a dimension is weak.
+- [x] Voice: optional. It needs explicit consent (`voice_consent` on start). Speech-to-text and
+      text-to-speech use the browser's SpeechRecognition and speechSynthesis (`frontend/lib/speech.ts`).
+      The server receives and stores no audio. The browser's speech service may receive audio in some
+      browsers. The consent text says so.
+- [x] Transcript deletion: removes answers, feedback and questions. The session row (type, difficulty,
+      dates) is kept, marked `transcript_deleted_at`. The local draft is cleared in the browser.
+- [x] Session recovery: the active interview id is kept in local storage, and the server state is
+      the source of truth. A reload resumes the same question and timer.
+- [x] Frontend: `/dashboard/interviews/practice` (setup, live session, report, history with analytics)
+      under `features/interviews/practice/`.
+- [x] Tests: `backend/tests/test_interview_evaluation.py` (41 tests),
+      `backend/tests/test_interview_conversation.py` (26 tests),
+      `frontend/tests/interview-practice-ui.test.tsx` (18 tests).
+- [x] Migration `interviews.0003_practice_interviews_and_recruiter`.
+- [x] Backend suite 575 passing. `ruff check`, `ruff format --check` and `spectacular --validate
+      --fail-on-warn` clean. Frontend 154 tests in 20 files passing, with `tsc`, lint and prettier clean.
+- [x] Browser check on localhost: setup, a live interview with a follow-up, reload recovery, and a
+      recruiter simulation all rendered. The recruiter line-reference fix was checked by unit test only,
+      not in the browser.
+
+Decisions and limits:
+- [ ] Technical "correctness" is concept coverage only. Claims are not verified; the feedback says so.
+- [ ] No language model is used. Model-written questions and feedback would need an evaluation set first.
+- [ ] Voice was not tested with a real microphone. The browser check covered the text path and the
+      consent and permission UI.
+- [ ] Browser speech services may send audio to a third party. This is stated in the consent text but
+      cannot be controlled by the server.
+- [ ] No extra quota: the existing interview usage counter is the only limit.
+- [ ] Dev database test data (one in-progress "Analyst" interview and one recruiter simulation) was
+      left in place. Deleting it needs approval.
 
 ## Phase 0 — Planning and validation
 

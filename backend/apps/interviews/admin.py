@@ -5,6 +5,7 @@ from apps.interviews.models import (
     InterviewFeedback,
     InterviewQuestion,
     InterviewSession,
+    RecruiterSimulation,
 )
 from core.admin_base import PrivateContentAdmin
 
@@ -32,3 +33,11 @@ class InterviewAnswerAdmin(PrivateContentAdmin):
 class InterviewFeedbackAdmin(PrivateContentAdmin):
     private_fields = ("strengths", "improvements")
     list_display = ["answer", "owner", "score"]
+
+
+@admin.register(RecruiterSimulation)
+class RecruiterSimulationAdmin(PrivateContentAdmin):
+    private_fields = ("result",)
+    list_display = ["mode", "owner", "rubric_version", "created_at"]
+    list_filter = ["mode"]
+    list_select_related = ["owner"]

@@ -6,9 +6,11 @@ import {
   Gauge,
   LayoutDashboard,
   Mail,
+  MessageSquare,
   Mic,
   Settings,
   Target,
+  UserCheck,
 } from "lucide-react";
 
 export interface DashboardNavItem {
@@ -24,6 +26,8 @@ export const dashboardNav: DashboardNavItem[] = [
   { label: "Job matches", href: "/dashboard/jobs", icon: Target },
   { label: "Career", href: "/dashboard/career", icon: Briefcase },
   { label: "Mock interviews", href: "/dashboard/interviews", icon: Mic },
+  { label: "Interview practice", href: "/dashboard/interviews/practice", icon: MessageSquare },
+  { label: "Recruiter simulation", href: "/dashboard/recruiter", icon: UserCheck },
   { label: "Cover letters", href: "/dashboard/cover-letters", icon: Mail },
   { label: "Knowledge base", href: "/dashboard/knowledge", icon: BookOpen },
   { label: "Skill gaps", icon: Gauge },
